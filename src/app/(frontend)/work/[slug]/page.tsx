@@ -1,10 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Reveal } from '@/components/Reveal'
+import { CountUp } from '@/components/CountUp'
+import { Cover } from '@/components/Cover'
+import { SplitWords } from '@/components/motion/SplitWords'
 import { StatusPill } from '@/components/StatusPill'
 import { getProjectBySlug, getProjects } from '@/lib/data'
 import { mediaUrl, paragraphs, typeLabel } from '@/lib/types'
+import { Arrow } from '@/components/Arrow'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -23,129 +26,165 @@ export default async function ProjectPage({ params }: Props) {
 
   const index = all.findIndex((p) => p.slug === project.slug)
   const next = all.length > 1 ? all[(index + 1) % all.length] : null
-  const cover = mediaUrl(project.cover)
 
   const facts = [
-    { k: 'ROLE', v: project.role },
-    { k: 'STACK', v: project.stack?.join(' · ') },
-    { k: 'YEAR', v: project.year },
-    { k: 'TIMELINE', v: project.timeline },
-    { k: 'TYPE', v: typeLabel[project.type] },
+    { k: 'Role', v: project.role },
+    { k: 'Type', v: typeLabel[project.type] },
+    { k: 'Year', v: project.year },
+    { k: 'Timeline', v: project.timeline },
+    { k: 'Stack', v: project.stack?.join(', ') },
   ].filter((f) => f.v)
 
-  let n = 0
-  const num = () => String(++n).padStart(2, '0')
-
-  return (
-    <article className="page wrap">
-      <p className="kicker mono muted">
-        <Link href="/work">WORK</Link> / {String(index + 1).padStart(2, '0')}
-      </p>
-      <h1 className="display">{project.title}</h1>
-      <p className="lede">{project.oneLiner}</p>
-      <div className="actions">
-        {project.liveUrl ? (
-          <a className="btn btn--solid" href={project.liveUrl} target="_blank" rel="noreferrer">
-            Open live site ↗
-          </a>
-        ) : null}
-        {project.repoUrl ? (
-          <a className="btn" href={project.repoUrl} target="_blank" rel="noreferrer">
-            View source on GitHub ↗
-          </a>
-        ) : null}
-      </div>
-
-      <div className="facts">
-        {facts.map((f) => (
-          <div key={f.k} className="fact">
-            <div className="mono muted small">{f.k}</div>
-            <div>{f.v}</div>
-          </div>
-        ))}
-        <div className="fact">
-          <div className="mono muted small">STATUS</div>
-          <div>
-            <StatusPill status={project.status} />
-          </div>
+  const sections: { id: string; label: string; body: React.ReactNode }[] = []
+  if (project.problem) {
+    sections.push({
+      id: 'problem',
+      label: 'Problem',
+      body: (
+        <div className="prose prose--lead">
+          {paragraphs(project.problem).map((t, i) => (
+            <p key={i}>{t}</p>
+          ))}
         </div>
-      </div>
-
-      {cover ? (
-        <div className="cover">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cover} alt={`${project.title} screenshot`} />
-        </div>
-      ) : null}
-
-      {project.problem ? (
-        <Reveal className="cs">
-          <div className="cs__label mono accent">{num()} — PROBLEM</div>
-          <div className="cs__body">
-            {paragraphs(project.problem).map((t, i) => (
-              <p key={i}>{t}</p>
+      ),
+    })
+  }
+  if (project.architecture?.length) {
+    const layers = project.architecture
+    sections.push({
+      id: 'architecture',
+      label: 'Architecture',
+      body: (
+        <>
+          <ol className="arch" data-reveal>
+            {layers.map((b, i) => (
+              <li key={b.id ?? i} className="arch__node" style={{ '--i': i } as React.CSSProperties}>
+                <span className="arch__name">{b.name}</span>
+                <span className="arch__note">
+                  <span className="arch__layer">{b.layer}</span>
+                  {b.note ? ` · ${b.note}` : null}
+                </span>
+                {i < layers.length - 1 ? <span className="arch__link" aria-hidden="true" /> : null}
+              </li>
             ))}
-          </div>
-        </Reveal>
-      ) : null}
-
-      {project.architecture?.length ? (
-        <Reveal className="cs cs--stack">
-          <div className="cs__label mono accent">{num()} — ARCHITECTURE</div>
-          <div className="arch" role="list">
-            {project.architecture.map((b, i) => (
-              <div key={b.id ?? i} className="arch__item" role="listitem">
-                <div className="arch__box">
-                  <div className="mono small arch__layer">{b.layer}</div>
-                  <div className="arch__name">{b.name}</div>
-                  {b.note ? <div className="muted small">{b.note}</div> : null}
-                </div>
-                {i < project.architecture!.length - 1 ? (
-                  <span className="arch__arrow mono muted" aria-hidden="true">
-                    →
-                  </span>
-                ) : null}
-              </div>
-            ))}
-          </div>
-          {project.architectureNote ? <p className="muted">{project.architectureNote}</p> : null}
-        </Reveal>
-      ) : null}
-
-      {project.hardPart || project.code ? (
-        <Reveal className="cs">
-          <div className="cs__label mono accent">{num()} — THE HARD PART</div>
-          <div className="cs__body">
+          </ol>
+          {project.architectureNote ? <p className="cs__note">{project.architectureNote}</p> : null}
+        </>
+      ),
+    })
+  }
+  if (project.hardPart || project.code) {
+    sections.push({
+      id: 'hard-part',
+      label: 'The hard part',
+      body: (
+        <>
+          <div className="prose">
             {paragraphs(project.hardPart).map((t, i) => (
               <p key={i}>{t}</p>
             ))}
-            {project.code ? (
-              <pre className="code">
-                <code>{project.code}</code>
-              </pre>
+          </div>
+          {project.code ? (
+            <pre className="code" data-reveal data-lenis-prevent>
+              <code>
+                {project.code.split('\n').map((line, i) => (
+                  <span key={i} className="code__line" style={{ '--i': i } as React.CSSProperties}>
+                    {line || ' '}
+                  </span>
+                ))}
+              </code>
+            </pre>
+          ) : null}
+        </>
+      ),
+    })
+  }
+  if (project.results?.length) {
+    sections.push({
+      id: 'results',
+      label: 'Results',
+      body: (
+        <dl className="results">
+          {project.results.map((r, i) => (
+            <div key={r.id ?? i} className="result" data-reveal style={{ '--d': `${i * 90}ms` } as React.CSSProperties}>
+              <dd className="result__value">
+                <CountUp value={r.value} />
+              </dd>
+              <dt className="result__label">{r.label}</dt>
+            </div>
+          ))}
+        </dl>
+      ),
+    })
+  }
+
+  return (
+    <article className="case">
+      <header className="case__head wrap">
+        <Link href="/work" className="back">
+          <Arrow dir="left" /> All work
+        </Link>
+        <h1 className="case__title" data-intro>
+          <SplitWords text={project.title} />
+        </h1>
+        <div className="case__intro" data-intro>
+          <p className="case__lede">{project.oneLiner}</p>
+          <div className="actions">
+            <StatusPill status={project.status} />
+            {project.liveUrl ? (
+              <a className="btn btn--solid" href={project.liveUrl} target="_blank" rel="noreferrer">
+                Open the live site <Arrow dir="out" />
+              </a>
+            ) : null}
+            {project.repoUrl ? (
+              <a className="btn" href={project.repoUrl} target="_blank" rel="noreferrer">
+                Source on GitHub <Arrow dir="out" />
+              </a>
             ) : null}
           </div>
-        </Reveal>
+        </div>
+        <dl className="facts" data-intro>
+          {facts.map((f, i) => (
+            <div key={f.k} className="fact" style={{ '--d': `${i * 70}ms` } as React.CSSProperties}>
+              <dt>{f.k}</dt>
+              <dd>{f.v}</dd>
+            </div>
+          ))}
+        </dl>
+      </header>
+
+      {mediaUrl(project.cover) ? (
+        <figure className="case__cover" data-scrub>
+          <span className="case__coverInner">
+            <Cover project={project} sizes="wide" eager />
+          </span>
+        </figure>
       ) : null}
 
-      {project.results?.length ? (
-        <Reveal className="cs cs--stack">
-          <div className="cs__label mono accent">{num()} — RESULTS</div>
-          <div className="results">
-            {project.results.map((r, i) => (
-              <div key={r.id ?? i} className="result">
-                <div className="result__value">{r.value}</div>
-                <div className="muted">{r.label}</div>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      ) : null}
+      <div className="case__body wrap">
+        {sections.map((s, i) => (
+          <section key={s.id} className="cs" aria-labelledby={`cs-${s.id}`}>
+            <h2 id={`cs-${s.id}`} className="cs__label">
+              <span className="cs__n">{String(i + 1).padStart(2, '0')}</span>
+              {s.label}
+            </h2>
+            <div className="cs__body" data-reveal>
+              {s.body}
+            </div>
+          </section>
+        ))}
+        {!sections.length ? <p className="empty">The full write-up for this project is on its way.</p> : null}
+      </div>
 
       {next && next.slug !== project.slug ? (
-        <Link href={`/work/${next.slug}`} className="next">
-          <span className="mono muted small">NEXT PROJECT</span>
-          <span className="next__title">{next.title} →</span>
+        <Link href={`/work/${next.slug}`} className="next wrap" data-cursor="Next" data-curtain={next.title}>
+          <span className="next__title">
+            {next.title} <Arrow className="next__arrow" />
+          </span>
+          <span className="next__line">{next.oneLiner}</span>
+          <span className="next__thumb" aria-hidden="true">
+            <Cover project={next} />
+          </span>
         </Link>
       ) : null}
     </article>

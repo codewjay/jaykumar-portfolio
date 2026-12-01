@@ -1,71 +1,112 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Reveal } from '@/components/Reveal'
+import { SplitWords } from '@/components/motion/SplitWords'
 import { getExperience, getProfile, getSettings } from '@/lib/data'
 import { mediaUrl, paragraphs } from '@/lib/types'
+import { Arrow } from '@/components/Arrow'
 
 export const metadata: Metadata = {
   title: 'About',
   description: 'About Jay Kumar — full-stack developer in Delhi.',
 }
 
+/** A paragraph whose words light up one by one as it scrolls through the viewport. */
+function ScrollLit({ text }: { text: string }) {
+  const words = text.split(/\s+/).filter(Boolean)
+  return (
+    <p className="lit" data-scrub style={{ '--n': words.length } as React.CSSProperties}>
+      {words.map((w, i) => (
+        <span key={i} className="lit__w" style={{ '--i': i } as React.CSSProperties}>
+          {w}{' '}
+        </span>
+      ))}
+    </p>
+  )
+}
+
 export default async function AboutPage() {
   const [profile, experience, settings] = await Promise.all([getProfile(), getExperience(), getSettings()])
   const portrait = mediaUrl(profile.portrait)
   const resumeUrl = mediaUrl(settings.resume)
+  const [first, ...rest] = paragraphs(profile.aboutLong || profile.aboutShort)
+
+  const meta = [
+    { k: 'Based in', v: `${settings.city || 'Delhi'}, India · IST` },
+    { k: 'Status', v: settings.available ? settings.availabilityText || 'Available for work' : 'Not taking new work' },
+    settings.email ? { k: 'Email', v: settings.email, href: `mailto:${settings.email}` } : null,
+    resumeUrl ? { k: 'Résumé', v: 'Download PDF', href: resumeUrl } : null,
+  ].filter(Boolean) as { k: string; v: string; href?: string }[]
 
   return (
-    <section className="page wrap">
-      <div className="about-hero">
-        <div>
-          <p className="kicker mono muted">ABOUT</p>
-          <h1 className="display">
-            Hey, I&apos;m <em className="serif accent">Jay.</em>
-          </h1>
-          <div className="prose">
-            {paragraphs(profile.aboutLong || profile.aboutShort).map((t, i) => (
-              <p key={i}>{t}</p>
-            ))}
-          </div>
-          <div className="actions">
-            {resumeUrl ? (
-              <a href={resumeUrl} className="btn btn--solid" target="_blank" rel="noreferrer">
-                Download résumé ↓
-              </a>
-            ) : null}
-            <Link href="/contact" className="btn">
-              Get in touch
-            </Link>
-          </div>
-        </div>
-        <div className="portrait">
+    <div className="about">
+      <section className="about__hero wrap">
+        <h1 className="about__title serif" data-intro>
+          <SplitWords text="Hey, I'm Jay." />
+        </h1>
+        <figure className="about__portrait" data-scrub>
           {portrait ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={portrait} alt="Jay Kumar" />
           ) : (
-            <span className="mono muted small">add a portrait in /admin</span>
+            <span className="hello__placeholder">
+              <span className="serif">JK</span>
+            </span>
           )}
-        </div>
-      </div>
+        </figure>
+        <dl className="about__meta" data-intro>
+          {meta.map((m) => (
+            <div key={m.k}>
+              <dt>{m.k}</dt>
+              <dd>
+                {m.href ? (
+                  <a href={m.href} target={m.href.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
+                    {m.v}
+                  </a>
+                ) : (
+                  m.v
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {first ? (
+        <section className="about__story wrap" aria-label="Story">
+          <ScrollLit text={first} />
+          {rest.length ? (
+            <div className="prose about__rest" data-reveal>
+              {rest.map((t, i) => (
+                <p key={i}>{t}</p>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {experience.length ? (
-        <Reveal className="section">
-          <h2 className="h2">Experience</h2>
-          <ol className="timeline">
-            {experience.map((e) => (
-              <li key={e.id} className="timeline__item">
-                <div className="mono muted small">
-                  {e.start} — {e.end || 'NOW'}
-                  {e.location ? ` · ${e.location.toUpperCase()}` : ''}
-                </div>
-                <div>
-                  <h3 className="h3">
-                    {e.role} <span className="muted">at {e.company}</span>
+        <section className="section wrap" aria-labelledby="xp-title">
+          <div className="section__head" data-reveal>
+            <h2 id="xp-title" className="h2">
+              <SplitWords text="Experience" />
+            </h2>
+          </div>
+          <ol className="xp" data-scrub="enter">
+            <span className="xp__rail" aria-hidden="true" />
+            {experience.map((e, i) => (
+              <li key={e.id} className="xp__item" data-reveal style={{ '--d': `${i * 80}ms` } as React.CSSProperties}>
+                <span className="xp__when">
+                  {e.start} — {e.end || 'Now'}
+                  {e.location ? <span className="xp__where">{e.location}</span> : null}
+                </span>
+                <div className="xp__main">
+                  <h3 className="xp__role">
+                    {e.role} <span className="xp__at">at {e.company}</span>
                   </h3>
                   {e.points?.length ? (
-                    <ul className="points">
-                      {e.points.map((p, i) => (
-                        <li key={p.id ?? i}>{p.text}</li>
+                    <ul className="xp__points">
+                      {e.points.map((p, k) => (
+                        <li key={p.id ?? k}>{p.text}</li>
                       ))}
                     </ul>
                   ) : null}
@@ -73,17 +114,21 @@ export default async function AboutPage() {
               </li>
             ))}
           </ol>
-        </Reveal>
+        </section>
       ) : null}
 
       {profile.skills?.length ? (
-        <Reveal className="section">
-          <h2 className="h2">Stack</h2>
-          <div className="skills">
-            {profile.skills.map((s) => (
-              <div key={s.id ?? s.group}>
-                <div className="mono accent small">{s.group.toUpperCase()}</div>
-                <ul>
+        <section className="section wrap" aria-labelledby="stack-title">
+          <div className="section__head" data-reveal>
+            <h2 id="stack-title" className="h2">
+              <SplitWords text="What I work with" />
+            </h2>
+          </div>
+          <div className="stack">
+            {profile.skills.map((s, i) => (
+              <div key={s.id ?? s.group} className="stack__group" data-reveal style={{ '--d': `${i * 90}ms` } as React.CSSProperties}>
+                <h3 className="stack__name">{s.group}</h3>
+                <ul className="stack__items">
                   {s.items?.map((it) => (
                     <li key={it}>{it}</li>
                   ))}
@@ -91,8 +136,18 @@ export default async function AboutPage() {
               </div>
             ))}
           </div>
-        </Reveal>
+          <div className="actions about__actions" data-reveal>
+            {resumeUrl ? (
+              <a href={resumeUrl} className="btn btn--solid" target="_blank" rel="noreferrer">
+                Download résumé
+              </a>
+            ) : null}
+            <Link href="/work" className="btn">
+              See the work <Arrow className="btn__arrow" />
+            </Link>
+          </div>
+        </section>
       ) : null}
-    </section>
+    </div>
   )
 }

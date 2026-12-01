@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { sendFromTerminal } from '@/app/(frontend)/actions'
 
 type Line = { text: string; tone: 'muted' | 'input' | 'out' | 'ok' | 'err' }
@@ -12,20 +12,62 @@ export type TerminalData = {
   achievements: string[]
   resumeUrl: string | null
   email: string | null
+  whoami: string
 }
 
-const HELP = 'projects · stack · achievements · resume · contact <message> · clear · sudo hire-me'
+const HELP = 'projects · open <n> · stack · achievements · resume · snake · contact <message> · whoami · clear · sudo hire-me'
 
 export function Terminal({ data }: { data: TerminalData }) {
   const router = useRouter()
   const [lines, setLines] = useState<Line[]>([
-    { text: "This terminal is real. Type 'help' to see what it can do.", tone: 'muted' },
+    { text: 'Connected to the same CMS as this page. Type help for commands.', tone: 'muted' },
   ])
   const [cmd, setCmd] = useState('')
   const [busy, setBusy] = useState(false)
   const [history, setHistory] = useState<string[]>([])
   const [hIndex, setHIndex] = useState(-1)
   const bodyRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const touched = useRef(false)
+  const runRef = useRef<(raw: string) => Promise<void>>(async () => {})
+
+  // Boot sequence: the first time the terminal is on screen it types a couple of real commands,
+  // unless the visitor gets there first.
+  useEffect(() => {
+    const el = bodyRef.current
+    if (!el) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let cancelled = false
+    const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
+    const io = new IntersectionObserver(
+      async ([e]) => {
+        if (!e.isIntersecting) return
+        io.disconnect()
+        await wait(reduce ? 0 : 500)
+        for (const c of ['whoami', 'ls']) {
+          if (cancelled || touched.current) return
+          if (!reduce) {
+            for (let i = 1; i <= c.length; i++) {
+              await wait(70)
+              if (cancelled || touched.current) return
+              setCmd(c.slice(0, i))
+            }
+            await wait(260)
+          }
+          if (cancelled || touched.current) return
+          setCmd('')
+          await runRef.current(c)
+          await wait(reduce ? 0 : 650)
+        }
+      },
+      { threshold: 0.5 },
+    )
+    io.observe(el)
+    return () => {
+      cancelled = true
+      io.disconnect()
+    }
+  }, [])
 
   const print = (...add: Line[]) => {
     setLines((l) => [...l, ...add])
@@ -60,6 +102,10 @@ export function Terminal({ data }: { data: TerminalData }) {
         print({ text: `Opening ${p.title}…`, tone: 'ok' })
         return router.push(`/work/${p.slug}`)
       }
+      case 'snake':
+        print({ text: 'Launching snake.exe — arrow keys to steer, Esc to quit.', tone: 'ok' })
+        window.dispatchEvent(new Event('jk:snake'))
+        return
       case 'stack':
         return print({ text: data.stack || 'Stack not set yet.', tone: 'out' })
       case 'achievements':
@@ -88,13 +134,18 @@ export function Terminal({ data }: { data: TerminalData }) {
         }
         return print({ text: 'Nice try.', tone: 'err' })
       case 'whoami':
-        return print({ text: 'visitor — but you could be a collaborator. Try: sudo hire-me', tone: 'out' })
+        return print({ text: data.whoami, tone: 'out' }, { text: "You're the visitor. Try 'projects', 'snake' or 'sudo hire-me'.", tone: 'muted' })
       default:
         return print({ text: `command not found: ${name} — try 'help'`, tone: 'err' })
     }
   }
 
+  useEffect(() => {
+    runRef.current = run
+  })
+
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    touched.current = true
     if (e.key === 'Enter' && !busy) {
       const value = cmd
       setCmd('')
@@ -115,23 +166,27 @@ export function Terminal({ data }: { data: TerminalData }) {
   }
 
   return (
-    <div className="term mono">
-      <div className="term__bar">
-        <span className="term__dot" />
-        <span className="term__dot" />
-        <span className="term__dot" />
-        <span className="term__title">jay@portfolio: ~</span>
+    <div className="win term">
+      <div className="win__bar">
+        <span>jay@portfolio: ~</span>
+        <span>zsh</span>
       </div>
-      <div className="term__body" ref={bodyRef} aria-live="polite">
+      <div className="term__body" ref={bodyRef} aria-live="polite" data-lenis-prevent onClick={() => inputRef.current?.focus({ preventScroll: true })}>
         {lines.map((l, i) => (
           <div key={i} className={`term__line term__line--${l.tone}`}>
             {l.text}
           </div>
         ))}
         <label className="term__prompt">
-          <span className="accent">→</span>
-          <span className="muted">~</span>
+          <span className="term__caret" aria-hidden="true">
+            →
+          </span>
+          <span className="term__cwd" aria-hidden="true">
+            ~
+          </span>
           <input
+            ref={inputRef}
+            autoCapitalize="off"
             aria-label="Terminal command"
             value={cmd}
             onChange={(e) => setCmd(e.target.value)}

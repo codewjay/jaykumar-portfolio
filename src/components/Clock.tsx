@@ -11,11 +11,15 @@ function subscribe(onTick: () => void) {
   return () => clearInterval(t)
 }
 
+export function useIstTime() {
+  return useSyncExternalStore<string | null>(subscribe, now, () => null)
+}
+
 export function Clock({ city }: { city: string }) {
-  const time = useSyncExternalStore<string | null>(subscribe, now, () => null)
+  const time = useIstTime()
   return (
-    <span className="mono muted">
-      {city.toUpperCase()} · {time ?? '--:--:--'} IST
+    <span className="clock">
+      {city.toUpperCase()} <span className="clock__sep">·</span> <time className="clock__t">{time ?? '--:--:--'}</time> IST
     </span>
   )
 }

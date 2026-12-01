@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
+import { SplitWords } from '@/components/motion/SplitWords'
 import { getProjects } from '@/lib/data'
-import { WorkGrid } from './WorkGrid'
+import { WorkIndex } from './WorkIndex'
 
 export const metadata: Metadata = {
   title: 'Work',
@@ -11,10 +12,16 @@ export default async function WorkPage() {
   const projects = await getProjects()
   return (
     <section className="page wrap">
-      <p className="kicker mono muted">WORK</p>
-      <h1 className="display">Built and shipped.</h1>
-      <p className="lede">Everything I&apos;ve built — products, client work, hackathon builds and open source. Filter by type or stack.</p>
-      <WorkGrid projects={projects} />
+      <header className="page__head">
+        <h1 className="page__title" data-intro>
+          <SplitWords text="Work" />
+          <sup className="page__count">{String(projects.length).padStart(2, '0')}</sup>
+        </h1>
+        <p className="page__lede" data-intro>
+          Products, client work, hackathon builds and open source — each one taken from the first idea to something people can use.
+        </p>
+      </header>
+      <WorkIndex projects={projects} />
     </section>
   )
 }

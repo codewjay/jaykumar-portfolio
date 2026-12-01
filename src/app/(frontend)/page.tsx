@@ -1,99 +1,111 @@
 import Link from 'next/link'
-import { Monogram } from '@/components/Monogram'
+import { Marquee } from '@/components/Marquee'
+import { Monogram } from '@/components/monogram/Monogram'
+import { SplitWords, wordCount } from '@/components/motion/SplitWords'
 import { ProjectRows } from '@/components/ProjectRows'
-import { Reveal } from '@/components/Reveal'
-import { Terminal } from '@/components/Terminal'
 import { getAchievements, getCounts, getLatestPush, getProfile, getProjects, getSettings, timeAgo } from '@/lib/data'
 import { mediaUrl } from '@/lib/types'
+import { Arrow } from '@/components/Arrow'
 
 export default async function HomePage() {
-  const [profile, settings, featured, allProjects, achievements, counts] = await Promise.all([
+  const [profile, settings, featured, achievements, counts] = await Promise.all([
     getProfile(),
     getSettings(),
     getProjects({ featuredOnly: true }),
-    getProjects(),
     getAchievements({ homeOnly: true }),
     getCounts(),
   ])
   const push = await getLatestPush(settings.githubUsername)
   const resumeUrl = mediaUrl(settings.resume)
   const portrait = mediaUrl(profile.portrait)
+  const headline = profile.headline || 'I build the whole thing — database to'
+  const accent = profile.headlineAccent || 'pixel.'
 
-  const stats = [
-    { label: 'LATEST PUSH', value: push ? push.repo : '—', sub: push ? timeAgo(push.at) : 'add GitHub username in settings' },
-    { label: 'PROJECTS SHIPPED', value: String(counts.projects), sub: 'live from the CMS' },
-    { label: 'ACHIEVEMENTS', value: String(counts.achievements), sub: 'live from the CMS' },
-    { label: 'BUILT WITH', value: 'Next.js', sub: '+ Payload + Postgres' },
-  ]
+  const facts = [
+    push ? `Last push ${timeAgo(push.at)} to ${push.repo}` : null,
+    `${counts.projects} ${counts.projects === 1 ? 'project' : 'projects'} published from the CMS`,
+    counts.achievements ? `${counts.achievements} ${counts.achievements === 1 ? 'achievement' : 'achievements'} on record` : null,
+    'Next.js + Payload + Postgres',
+    `${settings.city || 'Delhi'}, India · IST`,
+    settings.available ? settings.availabilityText || 'Available for work' : null,
+  ].filter(Boolean) as string[]
 
   return (
     <>
-      <section className="hero wrap">
-        <div className="hero__text">
-          <p className="kicker mono muted">{(profile.kicker || 'Full-stack developer — Jay Kumar').toUpperCase()}</p>
-          <h1 className="display">
-            {profile.headline || 'I build the whole thing — database to'}{' '}
-            <em className="serif accent">{profile.headlineAccent || 'pixel.'}</em>
+      <section className="hero" aria-labelledby="hero-title">
+        <Monogram className="hero__mono" />
+        <div className="hero__inner wrap">
+          <h1 id="hero-title" className="hero__title" data-intro>
+            <SplitWords text={headline} /> <em className="serif">{<SplitWords text={accent} start={wordCount(headline)} />}</em>
           </h1>
-          {profile.intro ? <p className="lede">{profile.intro}</p> : null}
-          <div className="actions">
-            <Link href="/work" className="btn btn--solid">
-              See the work
-            </Link>
-            {resumeUrl ? (
-              <a href={resumeUrl} className="btn" target="_blank" rel="noreferrer">
-                Download résumé ↓
-              </a>
-            ) : (
-              <Link href="/contact" className="btn">
-                Get in touch
+          <div className="hero__aside" data-intro>
+            {profile.intro ? <p className="hero__intro">{profile.intro}</p> : null}
+            <div className="actions">
+              <Link href="/work" className="btn btn--solid">
+                See the work
+                <Arrow className="btn__arrow" />
               </Link>
-            )}
+              {resumeUrl ? (
+                <a href={resumeUrl} className="btn" target="_blank" rel="noreferrer">
+                  Résumé (PDF)
+                </a>
+              ) : (
+                <Link href="/contact" className="btn">
+                  Get in touch
+                </Link>
+              )}
+            </div>
           </div>
         </div>
-        <Monogram />
+        <div className="hero__rail wrap">
+          <span>{profile.kicker || 'Full-stack developer — Jay Kumar'}</span>
+          {push ? (
+            <a href={`https://github.com/${settings.githubUsername}`} target="_blank" rel="noreferrer" className="hero__push">
+              <span className="hero__pulse" aria-hidden="true" />
+              Pushed to {push.repo} {timeAgo(push.at)}
+            </a>
+          ) : (
+            <span />
+          )}
+          <span className="hero__scroll" aria-hidden="true">
+            Scroll <span className="hero__scrollLine" />
+          </span>
+        </div>
       </section>
 
-      <Reveal className="section wrap">
-        <div className="section__head">
-          <h2 className="h2">Selected work</h2>
-          <Link href="/work" className="mono muted">
-            ALL {counts.projects} PROJECTS →
+      <Marquee items={facts} />
+
+      <section className="section wrap" aria-labelledby="work-title">
+        <div className="section__head" data-reveal>
+          <h2 id="work-title" className="h2">
+            <SplitWords text="Selected work" />
+          </h2>
+          <Link href="/work" className="link-arrow">
+            All {counts.projects} projects <Arrow />
           </Link>
         </div>
         <ProjectRows projects={featured} />
-      </Reveal>
-
-      <Reveal className="section wrap">
-        <p className="kicker mono muted">THIS SITE, LIVE — PULLED FROM GITHUB AND THE CMS</p>
-        <div className="stats">
-          {stats.map((s) => (
-            <div key={s.label} className="stat">
-              <div className="mono muted small">{s.label}</div>
-              <div className="stat__value">{s.value}</div>
-              <div className="muted small">{s.sub}</div>
-            </div>
-          ))}
-        </div>
-      </Reveal>
+      </section>
 
       {achievements.length ? (
-        <Reveal className="section wrap">
-          <div className="section__head">
-            <h2 className="h2">Achievements</h2>
-            <Link href="/achievements" className="mono muted">
-              ALL ACHIEVEMENTS →
+        <section className="section wrap" aria-labelledby="ach-title">
+          <div className="section__head" data-reveal>
+            <h2 id="ach-title" className="h2">
+              <SplitWords text="Recognition" />
+            </h2>
+            <Link href="/achievements" className="link-arrow">
+              All achievements <Arrow />
             </Link>
           </div>
-          <ul className="list">
-            {achievements.map((a) => (
-              <li key={a.id} className="list__row">
-                <span className="mono accent">{a.year}</span>
-                <span className="list__title">{a.title}</span>
-                <span className="muted">{a.organiser}</span>
+          <ul className="ledger">
+            {achievements.map((a, i) => (
+              <li key={a.id} className="ledger__row" data-reveal style={{ '--d': `${i * 60}ms` } as React.CSSProperties}>
+                <span className="ledger__year">{a.year}</span>
+                <span className="ledger__title">{a.title}</span>
+                <span className="ledger__org">{a.organiser}</span>
                 {a.proofUrl ? (
-                  <a className="mono small" href={a.proofUrl} target="_blank" rel="noreferrer">
-                    VERIFY ↗
+                  <a className="ledger__proof" href={a.proofUrl} target="_blank" rel="noreferrer">
+                    Verify <Arrow dir="out" />
                   </a>
                 ) : (
                   <span />
@@ -101,28 +113,36 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
-        </Reveal>
+        </section>
       ) : null}
 
-      <Reveal className="section wrap about-teaser">
-        <div className="portrait">
+      <section className="hello wrap" aria-labelledby="hello-title">
+        <figure className="hello__portrait" data-scrub>
           {portrait ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={portrait} alt="Jay Kumar" />
+            <img src={portrait} alt="Jay Kumar" loading="lazy" />
           ) : (
-            <span className="mono muted small">add a portrait in /admin → Hero &amp; about</span>
+            <span className="hello__placeholder">
+              <span className="serif">JK</span>
+            </span>
           )}
-        </div>
-        <div>
-          <h2 className="serif hello">Hey, I&apos;m Jay.</h2>
-          {profile.aboutShort ? <p className="lede">{profile.aboutShort}</p> : null}
+        </figure>
+        <div className="hello__copy">
+          <h2 id="hello-title" className="hello__title serif" data-reveal>
+            <SplitWords text="Hey, I'm Jay." />
+          </h2>
+          {profile.aboutShort ? (
+            <p className="hello__lede" data-reveal>
+              {profile.aboutShort}
+            </p>
+          ) : null}
           {profile.skills?.length ? (
-            <>
-              <h3 className="h3">In short, what I do</h3>
-              <div className="skills">
-                {profile.skills.map((s) => (
-                  <div key={s.id ?? s.group}>
-                    <div className="mono accent small">{s.group.toUpperCase()}</div>
+            <div className="does" data-reveal>
+              <h3 className="does__title">In short, what I do</h3>
+              <div className="does__cols">
+                {profile.skills.map((s, i) => (
+                  <div key={s.id ?? s.group} className="does__col" style={{ '--d': `${i * 90}ms` } as React.CSSProperties}>
+                    <div className="does__group">{s.group}</div>
                     <ul>
                       {s.items?.map((it) => (
                         <li key={it}>{it}</li>
@@ -131,28 +151,14 @@ export default async function HomePage() {
                   </div>
                 ))}
               </div>
-            </>
+            </div>
           ) : null}
-          <Link href="/about" className="btn">
-            More about me →
+          <Link href="/about" className="btn" data-reveal>
+            More about me
+            <Arrow className="btn__arrow" />
           </Link>
         </div>
-      </Reveal>
-
-      <Reveal className="section wrap">
-        <h2 className="display display--sm">
-          Have something <em className="serif accent">worth building?</em>
-        </h2>
-        <Terminal
-          data={{
-            projects: allProjects.map((p) => ({ title: p.title, slug: p.slug })),
-            stack: (profile.skills ?? []).map((s) => `${s.group.toLowerCase()}: ${(s.items ?? []).join(', ')}`).join(' · '),
-            achievements: achievements.map((a) => `${a.year}  ${a.title}${a.organiser ? ` — ${a.organiser}` : ''}`),
-            resumeUrl,
-            email: settings.email ?? null,
-          }}
-        />
-      </Reveal>
+      </section>
     </>
   )
 }
