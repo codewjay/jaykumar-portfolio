@@ -1,20 +1,20 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 function now() {
   return new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false })
 }
 
+function subscribe(onTick: () => void) {
+  const t = setInterval(onTick, 1000)
+  return () => clearInterval(t)
+}
+
 export function Clock({ city }: { city: string }) {
-  const [time, setTime] = useState<string | null>(null)
-  useEffect(() => {
-    setTime(now())
-    const t = setInterval(() => setTime(now()), 1000)
-    return () => clearInterval(t)
-  }, [])
+  const time = useSyncExternalStore<string | null>(subscribe, now, () => null)
   return (
-    <span className="mono muted" suppressHydrationWarning>
+    <span className="mono muted">
       {city.toUpperCase()} · {time ?? '--:--:--'} IST
     </span>
   )

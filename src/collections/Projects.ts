@@ -51,6 +51,8 @@ export const Projects: CollectionConfig = {
           type: 'select',
           required: true,
           defaultValue: 'live',
+          // Own enum name: the default would clash with the drafts `_status` enum.
+          enumName: 'enum_projects_project_status',
           options: [
             { label: 'Live', value: 'live' },
             { label: 'Beta', value: 'beta' },

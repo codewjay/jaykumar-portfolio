@@ -1,11 +1,12 @@
-import type { Payload } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 
 /**
- * Runs once, the first time the site starts against an empty database.
+ * Placeholder content, inserted once by the `seed` migration (src/migrations).
  * Everything in [brackets] is a placeholder — replace it from /admin.
+ * `req` is the migration's request, so every write joins its transaction.
  */
-export async function seed(payload: Payload) {
-  const settings = await payload.findGlobal({ slug: 'site-settings' })
+export async function seed(payload: Payload, req?: PayloadRequest) {
+  const settings = await payload.findGlobal({ slug: 'site-settings', req })
   if (settings?.seeded) return
 
   payload.logger.info('Seeding placeholder content…')
@@ -19,6 +20,7 @@ export async function seed(payload: Payload) {
 
   for (const [i, p] of projects.entries()) {
     await payload.create({
+      req,
       collection: 'projects',
       data: {
         ...p,
@@ -54,12 +56,14 @@ export async function seed(payload: Payload) {
   ]
   for (const [i, a] of achievements.entries()) {
     await payload.create({
+      req,
       collection: 'achievements',
       data: { ...a, _status: 'published', showOnHome: true, order: (i + 1) * 10 } as never,
     })
   }
 
   await payload.create({
+    req,
     collection: 'experience',
     data: {
       role: '[Role]',
@@ -72,6 +76,7 @@ export async function seed(payload: Payload) {
   })
 
   await payload.updateGlobal({
+    req,
     slug: 'profile',
     data: {
       kicker: 'Full-stack developer — Jay Kumar',
@@ -89,6 +94,7 @@ export async function seed(payload: Payload) {
   })
 
   await payload.updateGlobal({
+    req,
     slug: 'site-settings',
     data: { seeded: true, available: true, availabilityText: 'Available for work', city: 'Delhi' } as never,
   })

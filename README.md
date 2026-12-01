@@ -25,14 +25,25 @@ You need **Node.js 22 or 24** and a free **Supabase** project.
    - `DATABASE_URL` — the Supabase string, with your database password in place of `[YOUR-PASSWORD]`
    - `PAYLOAD_SECRET` — any long random string:
      `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
-3. **Install and start**
+3. **Install, set up the database, start**
    ```bash
    npm install --legacy-peer-deps
+   npm run payload migrate   # creates the tables and adds placeholder content (once)
    npm run dev
    ```
 4. Open <http://localhost:3000/admin>, create your admin account, then replace the `[placeholder]` content.
 
-On first start the database tables are created automatically and some placeholder content is added once.
+## Changing the database schema
+
+The schema is managed only by migrations in `src/migrations` (automatic schema push is off), so local and production databases stay in step. After changing a collection or global:
+
+```bash
+npm run payload migrate:create <short-name>   # writes a migration from the change
+npm run payload migrate                      # applies it to the database in .env
+npm run generate:types
+```
+
+Commit the new migration files. Vercel runs `payload migrate` before every build (`npm run ci`, set in `vercel.json`).
 
 ## Editing content
 
@@ -54,6 +65,7 @@ On first start the database tables are created automatically and some placeholde
 ```bash
 npm run dev                 # local dev server
 npm run build && npm start  # production build
+npm run ci                  # migrate, then build (what Vercel runs)
 npm run generate:types      # regenerate src/payload-types.ts after changing collections
 npm run generate:importmap  # regenerate the admin import map after adding custom admin components
 ```
@@ -61,8 +73,8 @@ npm run generate:importmap  # regenerate the admin import map after adding custo
 ## Deploying (Vercel)
 
 1. Push to GitHub and import the repo in Vercel.
-2. Add `DATABASE_URL`, `PAYLOAD_SECRET` and `NEXT_PUBLIC_SITE_URL` (your domain) as environment variables.
-3. Before the first production deploy, create a migration locally with `npm run payload migrate:create` and commit it, then set the build command to `npm run payload migrate && npm run build`.
+2. Add `DATABASE_URL` (Supabase **Transaction pooler**, port 6543), `PAYLOAD_SECRET` and `NEXT_PUBLIC_SITE_URL` (your domain) as environment variables.
+3. The build command comes from `vercel.json` (`npm run ci`): it applies pending migrations, then builds. The build reads the database to prerender pages, so `DATABASE_URL` must be set for builds too.
 4. Uploaded images are stored on local disk in development. For production, add a storage adapter (for example `@payloadcms/storage-s3` pointed at Supabase Storage) so uploads persist.
 
 ## Structure
@@ -75,7 +87,8 @@ src/
   globals/          Hero & about, Site settings
   components/       Header, Footer, Terminal, Monogram, Clock, Reveal…
   lib/              data fetching, access rules, types
-  seed.ts           one-time placeholder content
+  migrations/       database schema + one-time placeholder content
+  seed.ts           placeholder content (run by the seed migration)
 ```
 
 © Jay Kumar

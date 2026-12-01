@@ -13,7 +13,6 @@ import { Experience } from './collections/Experience'
 import { Messages } from './collections/Messages'
 import { SiteSettings } from './globals/SiteSettings'
 import { Profile } from './globals/Profile'
-import { seed } from './seed'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -39,14 +38,11 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // Schema changes go through migrations only (src/migrations), in dev and prod alike.
+    // Change a collection → `npm run payload migrate:create` → `npm run payload migrate`.
+    push: false,
+    migrationDir: path.resolve(dirname, 'migrations'),
   }),
   sharp,
   plugins: [],
-  onInit: async (payload) => {
-    try {
-      await seed(payload)
-    } catch (err) {
-      payload.logger.error({ err, msg: 'Seeding failed' })
-    }
-  },
 })
