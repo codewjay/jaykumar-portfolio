@@ -3,7 +3,8 @@ import { SplitWords } from '@/components/motion/SplitWords'
 
 export default function NotFound() {
   return (
-    <section className="page wrap lost">
+    <section className="lost__band blue">
+      <div className="page wrap lost">
       <p className="lost__code" aria-hidden="true">
         404
       </p>
@@ -20,6 +21,7 @@ export default function NotFound() {
         <Link href="/work" className="btn">
           See the work
         </Link>
+      </div>
       </div>
     </section>
   )

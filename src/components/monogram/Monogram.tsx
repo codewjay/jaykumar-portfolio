@@ -44,8 +44,8 @@ export function Monogram({ className = '' }: { className?: string }) {
       <svg className="mono3d__svg" viewBox={`0 0 ${w} ${h}`} focusable="false">
         <defs>
           <linearGradient id="jk-grad" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0.15" stopColor="#ff7a3d" />
-            <stop offset="0.9" stopColor="#8fa8ff" />
+            <stop offset="0.15" stopColor="#ffffff" />
+            <stop offset="0.9" stopColor="#b8c8ff" />
           </linearGradient>
         </defs>
         <path d={JK_J} fill="url(#jk-grad)" />

@@ -2,13 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Arrow } from '@/components/Arrow'
 import { SplitWords } from '@/components/motion/SplitWords'
-import { ProcessSteps } from '@/components/sections'
+import { NextStep } from '@/components/NextStep'
+import { ProcessSteps, ProofList } from '@/components/sections'
 import { StatusPill } from '@/components/StatusPill'
 import { getProfile, getServices } from '@/lib/data'
 
 export const metadata: Metadata = {
   title: 'Expertise',
-  description: 'What Jay Kumar builds — and the projects that prove each part of it.',
+  description: 'What Jay Kumar builds — and the projects and numbers that prove each part of it.',
 }
 
 export default async function ExpertisePage() {
@@ -16,29 +17,36 @@ export default async function ExpertisePage() {
 
   return (
     <div className="xpt">
-      <header className="page wrap page__head">
-        <h1 className="page__title" data-intro>
-          <SplitWords text="What I" /> <em className="serif">{<SplitWords text="build." start={2} />}</em>
-        </h1>
-        <p className="page__lede" data-intro>
-          {services.length
-            ? `${services.length} kinds of work, each with the projects that prove it.`
-            : 'The kinds of work I take on, each with the projects that prove it.'}
-        </p>
-        {services.length > 1 ? (
-          <nav className="xpt__toc" aria-label="On this page" data-intro>
-            {services.map((s) => (
-              <a key={s.id} href={`#${s.slug}`} data-no-curtain>
-                {s.name}
-              </a>
-            ))}
-            {profile.process?.length ? (
-              <a href="#process" data-no-curtain>
-                How a build runs
-              </a>
-            ) : null}
-          </nav>
-        ) : null}
+      <header className="band blue">
+        <div className="wrap page__head">
+          <h1 className="page__title" data-intro>
+            <SplitWords text="What I" /> <em className="serif">{<SplitWords text="build." start={2} />}</em>
+          </h1>
+          <p className="page__lede" data-intro>
+            {services.length
+              ? `${services.length} kinds of work, each with the projects that prove it.`
+              : 'The kinds of work I take on, each with the projects that prove it.'}
+          </p>
+          {services.length > 1 ? (
+            <nav className="xpt__toc" aria-label="On this page" data-intro>
+              {services.map((s) => (
+                <a key={s.id} href={`#${s.slug}`} data-no-curtain>
+                  {s.name}
+                </a>
+              ))}
+              {profile.proof?.length ? (
+                <a href="#proof" data-no-curtain>
+                  Proof
+                </a>
+              ) : null}
+              {profile.process?.length ? (
+                <a href="#process" data-no-curtain>
+                  How a build runs
+                </a>
+              ) : null}
+            </nav>
+          ) : null}
+        </div>
       </header>
 
       {!services.length ? <p className="empty wrap">Nothing here yet. Add your first area in /admin → Expertise.</p> : null}
@@ -90,6 +98,17 @@ export default async function ExpertisePage() {
         </section>
       ))}
 
+      {profile.proof?.length ? (
+        <section id="proof" className="section wrap" aria-labelledby="proof-title">
+          <div className="section__head" data-reveal>
+            <h2 id="proof-title" className="h2">
+              <SplitWords text="Numbers with a source" />
+            </h2>
+          </div>
+          <ProofList items={profile.proof} />
+        </section>
+      ) : null}
+
       {profile.process?.length ? (
         <section id="process" className="section wrap" aria-labelledby="process-title">
           <div className="section__head" data-reveal>
@@ -100,6 +119,8 @@ export default async function ExpertisePage() {
           <ProcessSteps steps={profile.process} />
         </section>
       ) : null}
+
+      <NextStep href="/contact" title="Send a brief" line="Four lines are enough: what it is, who it's for, and when." />
     </div>
   )
 }

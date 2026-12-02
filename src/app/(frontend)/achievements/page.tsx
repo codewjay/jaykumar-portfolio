@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { SplitWords } from '@/components/motion/SplitWords'
+import { NextStep } from '@/components/NextStep'
 import { getAchievements } from '@/lib/data'
 import { Arrow } from '@/components/Arrow'
 
@@ -35,8 +36,9 @@ export default async function AchievementsPage() {
   ).sort((a, b) => b[1] - a[1])
 
   return (
-    <section className="page wrap">
-      <header className="page__head">
+    <>
+      <header className="band blue">
+        <div className="wrap page__head">
         <h1 className="page__title" data-intro>
           <SplitWords text="Wins, certs" /> <em className="serif">{<SplitWords text="& milestones." start={2} />}</em>
         </h1>
@@ -45,7 +47,9 @@ export default async function AchievementsPage() {
             {tally.map(([k, n]) => `${n} ${(phrase[k] ?? phrase.other)[n === 1 ? 0 : 1]}`).join(', ')} — newest first, each with proof where there is some.
           </p>
         ) : null}
+        </div>
       </header>
+      <section className="wrap band__body">
 
       {!items.length ? <p className="empty">Nothing published yet.</p> : null}
 
@@ -75,6 +79,8 @@ export default async function AchievementsPage() {
           </ul>
         </section>
       ))}
-    </section>
+      </section>
+      <NextStep href="/work" title="Back to the work" line="Where these wins were earned." />
+    </>
   )
 }

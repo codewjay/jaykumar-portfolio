@@ -8,8 +8,7 @@ import { MotionObserver } from '@/components/motion/MotionObserver'
 import { PageTransition } from '@/components/motion/PageTransition'
 import { Preloader, headScript } from '@/components/motion/Preloader'
 import { SmoothScroll } from '@/components/motion/SmoothScroll'
-import { getAchievements, getProfile, getProjects, getSettings } from '@/lib/data'
-import { mediaUrl } from '@/lib/types'
+import { getSettings } from '@/lib/data'
 import './styles.css'
 
 const grotesk = Space_Grotesk({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-display' })
@@ -27,25 +26,12 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 }
 
-export const viewport: Viewport = { themeColor: '#0a0a0b', colorScheme: 'dark' }
+export const viewport: Viewport = { themeColor: '#1838ff', colorScheme: 'light' }
 
 export const revalidate = 3600
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [settings, profile, projects, achievements] = await Promise.all([getSettings(), getProfile(), getProjects(), getAchievements({ homeOnly: true })])
-
-  const terminal = {
-    projects: projects.map((p) => ({ title: p.title, slug: p.slug })),
-    stack: (profile.skills ?? []).map((s) => `${s.group.toLowerCase()}: ${(s.items ?? []).join(', ')}`).join(' · '),
-    achievements: achievements.map((a) => `${a.year}  ${a.title}${a.organiser ? ` — ${a.organiser}` : ''}`),
-    resumeUrl: mediaUrl(settings.resume),
-    email: settings.email ?? null,
-    whoami: [
-      profile.kicker || 'Jay Kumar — full-stack developer',
-      `${settings.city || 'Delhi'}, India (IST)`,
-      settings.available ? (settings.availabilityText || 'Available for work').toLowerCase() : 'not taking new work right now',
-    ].join(' · '),
-  }
+  const settings = await getSettings()
 
   return (
     <html lang="en" className={`${grotesk.variable} ${inter.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
@@ -64,7 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           email={settings.email ?? null}
         />
         <main id="main">{children}</main>
-        <Footer settings={settings} terminal={terminal} />
+        <Footer settings={settings} />
         <PageTransition />
         <Cursor />
         <MotionObserver />

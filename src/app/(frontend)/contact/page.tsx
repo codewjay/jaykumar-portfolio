@@ -17,7 +17,8 @@ export default async function ContactPage() {
   const phone = settings.whatsapp ? `+${settings.whatsapp}` : null
   return (
     <>
-      <section className="page wrap contact">
+      <section className="contact__band blue">
+        <div className="page wrap contact">
         <div className="contact__intro">
           <h1 className="page__title" data-intro>
             <SplitWords text="Send a" /> <em className="serif">{<SplitWords text="brief." start={2} />}</em>
@@ -63,6 +64,7 @@ export default async function ContactPage() {
           </dl>
         </div>
         <ContactForm whatsapp={settings.whatsapp} />
+        </div>
       </section>
 
       {faqs.length ? (

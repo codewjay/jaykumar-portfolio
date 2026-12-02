@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { SplitWords } from '@/components/motion/SplitWords'
 import { getExperience, getProfile, getSettings } from '@/lib/data'
 import { mediaUrl, paragraphs, tenure } from '@/lib/types'
-import { ProcessSteps, ToolList } from '@/components/sections'
+import { ProcessSteps, TenureBars, ToolList } from '@/components/sections'
+import { NextStep } from '@/components/NextStep'
 import { Arrow } from '@/components/Arrow'
 
 export const metadata: Metadata = {
@@ -40,7 +41,8 @@ export default async function AboutPage() {
 
   return (
     <div className="about">
-      <section className="about__hero wrap">
+      <section className="about__band blue">
+        <div className="about__hero wrap">
         <h1 className="about__title serif" data-intro>
           <SplitWords text="Hey, I'm Jay." />
         </h1>
@@ -70,6 +72,7 @@ export default async function AboutPage() {
             </div>
           ))}
         </dl>
+      </div>
       </section>
 
       {first ? (
@@ -82,6 +85,18 @@ export default async function AboutPage() {
               ))}
             </div>
           ) : null}
+        </section>
+      ) : null}
+
+      {experience.some((e) => tenure(e.start, e.end)) ? (
+        <section className="section wrap" aria-labelledby="stay-title">
+          <div className="section__head" data-reveal>
+            <h2 id="stay-title" className="h2">
+              <SplitWords text="Who I stay with" />
+            </h2>
+            <p className="section__note">Months on each team, counted to this month.</p>
+          </div>
+          <TenureBars experience={experience} />
         </section>
       ) : null}
 
@@ -177,6 +192,7 @@ export default async function AboutPage() {
           </div>
         </section>
       ) : null}
+      <NextStep href="/cv" title="Read the CV" line="The same story on one printable page." />
     </div>
   )
 }

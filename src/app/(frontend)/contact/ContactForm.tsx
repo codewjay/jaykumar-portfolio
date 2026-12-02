@@ -18,7 +18,7 @@ export function ContactForm({ whatsapp }: { whatsapp?: string | null }) {
 
   if (state?.ok) {
     return (
-      <div className="form form--done" role="status">
+      <div className="form form--done light" role="status">
         <span className="form__tick" aria-hidden="true" />
         <p className="form__doneTitle">Brief received.</p>
         <p className="form__doneText">It&apos;s in my inbox now. If you left a way to reach you, the reply goes there.</p>
@@ -47,7 +47,7 @@ export function ContactForm({ whatsapp }: { whatsapp?: string | null }) {
   }
 
   return (
-    <form ref={form} action={action} className="form" data-reveal>
+    <form ref={form} action={action} className="form light" data-reveal>
       <fieldset className="topic">
         <legend className="field__label">It&apos;s about</legend>
         <div className="topic__opts">

@@ -106,7 +106,7 @@ export function Header({ city, available, availabilityText, email }: Props) {
         </button>
       </div>
 
-      <div id="menu" className="menu" data-open={open} inert={!open}>
+      <div id="menu" className="menu blue" data-open={open} inert={!open}>
         <nav aria-label="Menu" className="menu__nav">
           {[{ href: '/', label: 'Index' }, ...nav].map((n, i) => (
             <Link key={n.href} href={n.href} className="menu__link" style={{ '--i': i } as React.CSSProperties} aria-current={pathname === n.href ? 'page' : undefined}>

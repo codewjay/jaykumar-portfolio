@@ -120,7 +120,8 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <article className="case">
-      <header className="case__head wrap">
+      <header className="case__band blue">
+        <div className="case__head wrap">
         <Link href="/work" className="back">
           <Arrow dir="left" /> All work
         </Link>
@@ -151,6 +152,7 @@ export default async function ProjectPage({ params }: Props) {
             </div>
           ))}
         </dl>
+        </div>
       </header>
 
       {mediaUrl(project.cover) ? (

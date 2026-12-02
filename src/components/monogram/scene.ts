@@ -4,8 +4,8 @@ import { JK_J, JK_K, JK_VIEWBOX } from './glyphs'
 
 export type SceneOptions = { reducedMotion: boolean; coarse: boolean; onReady: () => void }
 
-const ORANGE = new THREE.Color('#ff7a3d')
-const BLUE = new THREE.Color('#8fa8ff')
+const WHITE = new THREE.Color('#ffffff')
+const PALE = new THREE.Color('#9db2ff')
 
 const vertex = /* glsl */ `
   varying vec3 vNormal;
@@ -39,7 +39,8 @@ const body = /* glsl */ `
     vec3 l2 = normalize(vec3(0.8, -0.3, 0.5));
     float diff = max(dot(n, l1), 0.0) * 0.6 + max(dot(n, l2), 0.0) * 0.25;
     float spec = pow(max(dot(reflect(-l1, n), v), 0.0), 48.0);
-    vec3 col = base * (0.10 + diff * 0.55) + base * fres * 2.1 + vec3(1.0, 0.95, 0.9) * spec * 0.75;
+    vec3 col = base * (0.66 + diff * 0.42) + vec3(1.0) * fres * 0.45 + vec3(1.0) * spec * 0.55;
+    col = mix(col, vec3(0.1, 0.2, 0.78), (1.0 - diff) * 0.2);
     gl_FragColor = vec4(col, 1.0);
   }
 `
@@ -111,14 +112,14 @@ export function mountMonogram(host: HTMLElement, opts: SceneOptions) {
   camera.position.set(0, 0, 2700)
 
   const { geo, size } = buildGeometry()
-  const uniforms = { uA: { value: ORANGE }, uB: { value: BLUE }, uTime: { value: 0 }, uSize: { value: size } }
+  const uniforms = { uA: { value: WHITE }, uB: { value: PALE }, uTime: { value: 0 }, uSize: { value: size } }
   const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: body, uniforms, side: THREE.DoubleSide }))
   const glow = new THREE.Mesh(
     geo,
     new THREE.ShaderMaterial({
       vertexShader: vertex,
       fragmentShader: halo,
-      uniforms: { ...uniforms, uStrength: { value: 0.85 } },
+      uniforms: { ...uniforms, uStrength: { value: 0.6 } },
       side: THREE.BackSide,
       blending: THREE.AdditiveBlending,
       transparent: true,

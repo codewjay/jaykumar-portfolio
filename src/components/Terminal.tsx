@@ -111,7 +111,10 @@ export function Terminal({ data }: { data: TerminalData }) {
       case 'achievements':
         return print(...(data.achievements.length ? data.achievements : ['None yet.']).map((a) => ({ text: a, tone: 'out' as const })))
       case 'resume':
-        if (!data.resumeUrl) return print({ text: 'Résumé not uploaded yet.', tone: 'err' })
+        if (!data.resumeUrl) {
+          print({ text: 'Opening the CV page…', tone: 'ok' })
+          return router.push('/cv')
+        }
         print({ text: 'Opening résumé…', tone: 'ok' })
         window.open(data.resumeUrl, '_blank', 'noopener')
         return
