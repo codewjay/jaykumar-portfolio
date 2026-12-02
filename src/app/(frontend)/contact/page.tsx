@@ -5,10 +5,12 @@ import { SplitWords } from '@/components/motion/SplitWords'
 import { getFaqs, getSettings } from '@/lib/data'
 import { ContactForm } from './ContactForm'
 import { CopyEmail, ReplyNote } from './ReplyNote'
+import { faqSchema, jsonLd } from '@/lib/structured'
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: 'Send Jay Kumar a brief — a role, a freelance build or an idea.',
+  description: 'Hire Jay Kumar for a full-time role, an internship or a freelance build. Send a brief, or reach out by email, WhatsApp or LinkedIn.',
+  alternates: { canonical: '/contact' },
 }
 
 export default async function ContactPage() {
@@ -17,6 +19,7 @@ export default async function ContactPage() {
   const phone = settings.whatsapp ? `+${settings.whatsapp}` : null
   return (
     <>
+      {faqs.length ? <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqSchema(faqs))} /> : null}
       <section className="contact__band blue">
         <div className="page wrap contact">
         <div className="contact__intro">

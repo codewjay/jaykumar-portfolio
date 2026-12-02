@@ -6,10 +6,12 @@ import { mediaUrl, paragraphs, tenure } from '@/lib/types'
 import { ProcessSteps, TenureBars, ToolList } from '@/components/sections'
 import { NextStep } from '@/components/NextStep'
 import { Arrow } from '@/components/Arrow'
+import { jsonLd, profilePageSchema } from '@/lib/structured'
 
 export const metadata: Metadata = {
   title: 'About',
-  description: 'About Jay Kumar — full-stack and AI engineer, Computer Science at LPU.',
+  description: 'About Jay Kumar, a full-stack developer in India building AI-powered products: the story, experience, how I work and the tools I ship with.',
+  alternates: { canonical: '/about' },
 }
 
 /** A paragraph whose words light up one by one as it scrolls through the viewport. */
@@ -35,7 +37,7 @@ export default async function AboutPage() {
   const meta = [
     { k: 'Based in', v: `${settings.city || 'Delhi'}, India · IST` },
     ...(profile.education ?? []).map((ed) => ({
-      k: 'Studying',
+      k: 'Education',
       v: [ed.degree, ed.school, ed.years].filter(Boolean).join(' · '),
     })),
     { k: 'Status', v: settings.available ? settings.availabilityText || 'Available for work' : 'Not taking new work' },
@@ -45,6 +47,7 @@ export default async function AboutPage() {
 
   return (
     <div className="about">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(profilePageSchema())} />
       <section className="about__band blue">
         <div className="about__hero wrap">
         <h1 className="about__title serif" data-intro>

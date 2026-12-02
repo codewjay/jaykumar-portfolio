@@ -6,7 +6,8 @@ import { WorkIndex } from './WorkIndex'
 
 export const metadata: Metadata = {
   title: 'Work',
-  description: 'Products, client work, hackathon builds and open source by Jay Kumar.',
+  description: 'Case studies by Jay Kumar, a full-stack developer building AI-powered products: the problem, the architecture, the hard part and the results of each build.',
+  alternates: { canonical: '/work' },
 }
 
 export default async function WorkPage() {

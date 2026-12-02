@@ -6,7 +6,8 @@ import { Arrow } from '@/components/Arrow'
 
 export const metadata: Metadata = {
   title: 'Achievements',
-  description: 'Hackathons, certifications, awards and open-source milestones.',
+  description: 'Jay Kumar’s hackathon wins and certifications, each with a link to verify it.',
+  alternates: { canonical: '/achievements' },
 }
 
 const kindLabel: Record<string, string> = {

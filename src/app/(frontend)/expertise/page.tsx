@@ -9,7 +9,8 @@ import { getProfile, getServices } from '@/lib/data'
 
 export const metadata: Metadata = {
   title: 'Expertise',
-  description: 'What Jay Kumar builds — and the projects and numbers that prove each part of it.',
+  description: 'What Jay Kumar builds: AI agents, full-stack web apps, and real-time and mobile apps, each with the projects and numbers behind it.',
+  alternates: { canonical: '/expertise' },
 }
 
 export default async function ExpertisePage() {

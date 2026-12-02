@@ -88,7 +88,10 @@ export function Header({ city, available, availabilityText, email }: Props) {
           {available ? (
             <span className="status">
               <span className="status__dot" aria-hidden="true" />
-              {availabilityText}
+              <span className="status__long">{availabilityText}</span>
+              <span className="status__short" aria-hidden="true">
+                Open to work
+              </span>
             </span>
           ) : null}
         </div>

@@ -649,6 +649,26 @@ a:focus-visible > .roll::after {
   color: var(--text);
   letter-spacing: 0.06em;
 }
+.status__short {
+  display: none;
+}
+/* the full line only fits beside the nav on wide screens; screen readers always get it */
+@media (max-width: 1399px) {
+  .hdr__meta .status {
+    white-space: nowrap;
+  }
+  .hdr__meta .status__short {
+    display: inline;
+  }
+  .hdr__meta .status__long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .status__dot {
   position: relative;
   width: 6px;
@@ -3718,7 +3738,14 @@ a:focus-visible > .roll::after {
     max-width: none;
     padding: 0;
     box-shadow: none;
-    font-size: 9.6pt;
+    font-size: 9.2pt;
+    line-height: 1.42;
+  }
+  .sheet__head {
+    padding-bottom: 12px;
+  }
+  .sheet__summary {
+    margin-top: 12px;
   }
   .sheet a {
     color: inherit;

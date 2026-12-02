@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Arrow } from '@/components/Arrow'
 import { Marquee } from '@/components/Marquee'
@@ -7,6 +8,8 @@ import { Playground } from '@/components/Playground'
 import { ProjectRows } from '@/components/ProjectRows'
 import { getAchievements, getCounts, getLatestPush, getProfile, getProjects, getServices, getSettings, timeAgo } from '@/lib/data'
 import { mediaUrl } from '@/lib/types'
+
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 /** The trailer: who, the best work, what I build, one proof — every block points to its full page. */
 export default async function HomePage() {

@@ -8,6 +8,7 @@ import { StatusPill } from '@/components/StatusPill'
 import { getProjectBySlug, getProjects } from '@/lib/data'
 import { mediaUrl, paragraphs, typeLabel } from '@/lib/types'
 import { Arrow } from '@/components/Arrow'
+import { jsonLd, projectSchema } from '@/lib/structured'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -16,7 +17,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProjectBySlug(slug)
   if (!p) return { title: 'Project not found' }
   const cover = mediaUrl(p.cover)
-  return { title: p.title, description: p.oneLiner, openGraph: cover ? { images: [cover] } : undefined }
+  return {
+    title: p.title,
+    description: p.oneLiner,
+    alternates: { canonical: `/work/${p.slug}` },
+    openGraph: cover ? { images: [cover] } : undefined,
+  }
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -120,6 +126,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <article className="case">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(projectSchema(project))} />
       <header className="case__band blue">
         <div className="case__head wrap">
         <Link href="/work" className="back">

@@ -5,7 +5,8 @@ import { PrintButton } from './PrintButton'
 
 export const metadata: Metadata = {
   title: 'CV',
-  description: 'Jay Kumar — CV: experience, selected projects, skills and achievements.',
+  description: 'CV of Jay Kumar, full-stack developer building AI-powered products: experience, education, selected projects, skills and achievements.',
+  alternates: { canonical: '/cv' },
 }
 
 const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')

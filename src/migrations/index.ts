@@ -4,6 +4,7 @@ import * as migration_20261202_053403_content_sections from './20261202_053403_c
 import * as migration_20261202_053500_seed_content from './20261202_053500_seed_content';
 import * as migration_20261202_144117_education from './20261202_144117_education';
 import * as migration_20261202_144200_real_content from './20261202_144200_real_content';
+import * as migration_20261202_160000_positioning from './20261202_160000_positioning';
 
 export const migrations = [
   {
@@ -35,5 +36,10 @@ export const migrations = [
     up: migration_20261202_144200_real_content.up,
     down: migration_20261202_144200_real_content.down,
     name: '20261202_144200_real_content',
+  },
+  {
+    up: migration_20261202_160000_positioning.up,
+    down: migration_20261202_160000_positioning.down,
+    name: '20261202_160000_positioning',
   },
 ];
