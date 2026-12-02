@@ -66,6 +66,7 @@ export type ProfileDoc = {
   aboutShort?: string | null
   aboutLong?: string | null
   skills?: { group: string; items?: string[] | null; id?: string }[] | null
+  education?: { degree: string; school: string; years?: string | null; location?: string | null; id?: string }[] | null
   proof?: { value: string; label: string; source?: string | null; sourceUrl?: string | null; id?: string }[] | null
   process?: { title: string; text: string; id?: string }[] | null
   tools?: { name: string; usedFor: string; link?: string | null; id?: string }[] | null

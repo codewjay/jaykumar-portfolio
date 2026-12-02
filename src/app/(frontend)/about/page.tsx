@@ -9,7 +9,7 @@ import { Arrow } from '@/components/Arrow'
 
 export const metadata: Metadata = {
   title: 'About',
-  description: 'About Jay Kumar — full-stack developer in Delhi.',
+  description: 'About Jay Kumar — full-stack and AI engineer, Computer Science at LPU.',
 }
 
 /** A paragraph whose words light up one by one as it scrolls through the viewport. */
@@ -34,6 +34,10 @@ export default async function AboutPage() {
 
   const meta = [
     { k: 'Based in', v: `${settings.city || 'Delhi'}, India · IST` },
+    ...(profile.education ?? []).map((ed) => ({
+      k: 'Studying',
+      v: [ed.degree, ed.school, ed.years].filter(Boolean).join(' · '),
+    })),
     { k: 'Status', v: settings.available ? settings.availabilityText || 'Available for work' : 'Not taking new work' },
     settings.email ? { k: 'Email', v: settings.email, href: `mailto:${settings.email}` } : null,
     resumeUrl ? { k: 'Résumé', v: 'Download PDF', href: resumeUrl } : null,
@@ -88,7 +92,8 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      {experience.some((e) => tenure(e.start, e.end)) ? (
+      {/* A comparison needs at least two teams; one bar on its own says nothing. */}
+      {experience.filter((e) => tenure(e.start, e.end)).length > 1 ? (
         <section className="section wrap" aria-labelledby="stay-title">
           <div className="section__head" data-reveal>
             <h2 id="stay-title" className="h2">

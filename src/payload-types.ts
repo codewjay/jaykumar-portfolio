@@ -735,6 +735,18 @@ export interface Profile {
       }[]
     | null;
   /**
+   * Shown on /about and the CV.
+   */
+  education?:
+    | {
+        degree: string;
+        school: string;
+        years?: string | null;
+        location?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Real numbers only, each with where it comes from. The first one is the proof line on the home page; all of them are listed on /expertise.
    */
   proof?:
@@ -815,6 +827,15 @@ export interface ProfileSelect<T extends boolean = true> {
     | {
         group?: T;
         items?: T;
+        id?: T;
+      };
+  education?:
+    | T
+    | {
+        degree?: T;
+        school?: T;
+        years?: T;
+        location?: T;
         id?: T;
       };
   proof?:

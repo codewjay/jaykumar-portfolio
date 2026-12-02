@@ -46,10 +46,32 @@ export const Profile: GlobalConfig = {
               name: 'skills',
               type: 'array',
               labels: { singular: 'Skill group', plural: 'Skill groups' },
-              maxRows: 4,
+              maxRows: 6,
               fields: [
                 { name: 'group', type: 'text', required: true, admin: { placeholder: 'Frontend' } },
                 { name: 'items', type: 'text', hasMany: true },
+              ],
+            },
+            {
+              name: 'education',
+              type: 'array',
+              labels: { singular: 'Degree', plural: 'Education' },
+              admin: { description: 'Shown on /about and the CV.' },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'degree', type: 'text', required: true, admin: { placeholder: 'B.Tech, Computer Science and Engineering' } },
+                    { name: 'school', type: 'text', required: true, admin: { placeholder: 'Lovely Professional University' } },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'years', type: 'text', admin: { placeholder: '2024 – 2028 (expected)' } },
+                    { name: 'location', type: 'text', admin: { placeholder: 'Phagwara, Punjab' } },
+                  ],
+                },
               ],
             },
           ],

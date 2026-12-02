@@ -20,8 +20,9 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'Jay Kumar — Full-stack developer', template: '%s — Jay Kumar' },
-  description: 'Jay Kumar is a full-stack developer in Delhi who builds the whole thing — database to pixel.',
+  title: { default: 'Jay Kumar — Full-stack & AI engineer', template: '%s — Jay Kumar' },
+  description:
+    'Jay Kumar builds full-stack web apps, real-time mobile apps and AI agents with a human in the loop. Computer Science at LPU; first place, NextGen AI Hackathon 2026.',
   openGraph: { type: 'website', siteName: 'Jay Kumar', locale: 'en_IN' },
   twitter: { card: 'summary_large_image' },
 }

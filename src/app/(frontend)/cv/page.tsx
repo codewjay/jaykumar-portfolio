@@ -86,6 +86,22 @@ export default async function CvPage() {
           </section>
         ) : null}
 
+        {profile.education?.length ? (
+          <section className="sheet__sec">
+            <h2 className="sheet__h">Education</h2>
+            {profile.education.map((ed) => (
+              <div key={ed.id ?? ed.degree} className="sheet__item">
+                <div className="sheet__row">
+                  <h3>
+                    {ed.degree}, <span>{ed.school}</span>
+                  </h3>
+                  <span className="sheet__when">{[ed.years, ed.location].filter(Boolean).join(' · ')}</span>
+                </div>
+              </div>
+            ))}
+          </section>
+        ) : null}
+
         {shownProjects.length ? (
           <section className="sheet__sec">
             <h2 className="sheet__h">Selected projects</h2>

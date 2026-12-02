@@ -3724,9 +3724,27 @@ a:focus-visible > .roll::after {
     color: inherit;
     text-decoration: none;
   }
-  .sheet__sec,
+  .sheet__sec {
+    margin-top: 16px;
+  }
   .sheet__item {
     break-inside: avoid;
+  }
+  .sheet__item + .sheet__item {
+    margin-top: 8px;
+  }
+  /* skills as one line per group, so the page holds education too */
+  .sheet__skills {
+    gap: 3px;
+  }
+  .sheet__skills dt {
+    display: inline;
+  }
+  .sheet__skills dt::after {
+    content: ': ';
+  }
+  .sheet__skills dd {
+    display: inline;
   }
 }
 
