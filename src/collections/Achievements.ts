@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { httpUrl } from '../lib/validate'
 import { isAdmin, publishedOrAdmin } from '../lib/access'
 import { revalidateHooks } from '../lib/revalidate'
 
@@ -41,11 +42,11 @@ export const Achievements: CollectionConfig = {
       ],
     },
     { name: 'description', type: 'textarea', admin: { description: 'Optional — one or two lines.' } },
-    { name: 'proofUrl', type: 'text', label: 'Proof / verify link' },
+    { name: 'proofUrl', type: 'text', label: 'Proof / verify link', validate: httpUrl },
     {
       type: 'row',
       fields: [
-        { name: 'showOnHome', type: 'checkbox', defaultValue: true, label: 'Show on home page' },
+        { name: 'showOnHome', type: 'checkbox', defaultValue: true, label: 'Highlight', admin: { description: 'Highlighted entries are listed by the terminal on the home page.' } },
         { name: 'order', type: 'number', defaultValue: 10 },
       ],
     },

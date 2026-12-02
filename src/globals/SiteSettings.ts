@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { httpUrl } from '../lib/validate'
 import { isAdmin } from '../lib/access'
 import { revalidateSite } from '../lib/revalidate'
 
@@ -23,13 +24,13 @@ export const SiteSettings: GlobalConfig = {
         { name: 'city', type: 'text', defaultValue: 'Delhi' },
       ],
     },
-    { name: 'resume', type: 'upload', relationTo: 'media', admin: { description: 'Upload your résumé PDF.' } },
+    { name: 'resume', type: 'upload', relationTo: 'media', admin: { description: 'Optional PDF. Without one, the site links to the generated /cv page instead.' } },
     {
       type: 'row',
       fields: [
-        { name: 'githubUsername', type: 'text', admin: { description: 'Powers the live “latest push” stat.' } },
-        { name: 'linkedinUrl', type: 'text', label: 'LinkedIn URL' },
-        { name: 'xUrl', type: 'text', label: 'X URL' },
+        { name: 'githubUsername', type: 'text', admin: { description: 'Shows your latest public push on the home page and a GitHub link in the footer.' } },
+        { name: 'linkedinUrl', type: 'text', label: 'LinkedIn URL', validate: httpUrl },
+        { name: 'xUrl', type: 'text', label: 'X URL', validate: httpUrl },
       ],
     },
     {

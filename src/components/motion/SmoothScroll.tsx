@@ -7,6 +7,8 @@ import { useEffect } from 'react'
 declare global {
   interface Window {
     __lenis?: Lenis
+    /** Set by the page curtain right before it navigates: the hash to land on ('' for the top). */
+    __jkLanding?: string
   }
 }
 
@@ -24,10 +26,23 @@ export function SmoothScroll() {
     }
   }, [])
 
+  // Only navigations the curtain started are positioned here; back/forward keeps the browser's restore.
   useEffect(() => {
-    if (window.location.hash) return
-    if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true, force: true })
-    else window.scrollTo(0, 0)
+    const landing = window.__jkLanding
+    if (landing === undefined) return
+    window.__jkLanding = undefined
+    const target = landing ? document.getElementById(decodeURIComponent(landing.slice(1))) : null
+    const lenis = window.__lenis
+    if (target) {
+      requestAnimationFrame(() => {
+        if (lenis) lenis.scrollTo(target, { immediate: true, force: true, offset: -80 })
+        else target.scrollIntoView()
+      })
+    } else if (lenis) {
+      lenis.scrollTo(0, { immediate: true, force: true })
+    } else {
+      window.scrollTo(0, 0)
+    }
   }, [pathname])
 
   return null

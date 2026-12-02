@@ -17,7 +17,6 @@
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.1",
     "@payloadcms/next": "3.94.1",
-    "@payloadcms/richtext-lexical": "3.94.1",
     "@payloadcms/ui": "3.94.1",
     "cross-env": "^7.0.3",
     "graphql": "^16.8.1",
@@ -26,7 +25,7 @@
     "payload": "3.94.1",
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "sharp": "0.35.4",
+    "sharp": "0.35.6",
     "three": "^0.187.0"
   },
   "devDependencies": {

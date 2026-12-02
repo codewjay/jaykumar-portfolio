@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { httpUrl } from '../lib/validate'
 import { isAdmin } from '../lib/access'
 import { revalidateSite } from '../lib/revalidate'
 
@@ -15,7 +16,7 @@ export const Profile: GlobalConfig = {
         {
           label: 'Hero',
           fields: [
-            { name: 'kicker', type: 'text', defaultValue: 'Full-stack developer — Jay Kumar' },
+            { name: 'kicker', type: 'text', label: 'Role line', defaultValue: 'Full-stack developer — Jay Kumar', admin: { description: 'Shown in the hero’s bottom rail, at the top of the CV and by the terminal’s whoami.' } },
             {
               type: 'row',
               fields: [
@@ -28,14 +29,14 @@ export const Profile: GlobalConfig = {
                 },
               ],
             },
-            { name: 'intro', type: 'textarea' },
+            { name: 'intro', type: 'textarea', admin: { description: 'Two lines under the home headline.' } },
           ],
         },
         {
           label: 'About',
           fields: [
             { name: 'portrait', type: 'upload', relationTo: 'media' },
-            { name: 'aboutShort', type: 'textarea', admin: { description: 'Shown on the home page.' } },
+            { name: 'aboutShort', type: 'textarea', admin: { description: 'Two or three lines. The CV summary, and the start of /about if the longer story is empty.' } },
             {
               name: 'aboutLong',
               type: 'textarea',
@@ -61,7 +62,7 @@ export const Profile: GlobalConfig = {
               type: 'array',
               labels: { singular: 'Proof point', plural: 'Proof points' },
               admin: {
-                description: 'Real numbers only, each with where it comes from. Shown on the home page and in the moving band.',
+                description: 'Real numbers only, each with where it comes from. The first one is the proof line on the home page; all of them are listed on /expertise.',
               },
               fields: [
                 {
@@ -75,7 +76,7 @@ export const Profile: GlobalConfig = {
                   type: 'row',
                   fields: [
                     { name: 'source', type: 'text', admin: { placeholder: 'Where it comes from — e.g. Engineering · Acme' } },
-                    { name: 'sourceUrl', type: 'text', label: 'Source link (optional)' },
+                    { name: 'sourceUrl', type: 'text', label: 'Source link (optional)', validate: httpUrl },
                   ],
                 },
               ],
@@ -104,7 +105,7 @@ export const Profile: GlobalConfig = {
                     { name: 'usedFor', type: 'text', required: true, admin: { placeholder: 'What it runs, and where' } },
                   ],
                 },
-                { name: 'link', type: 'text', label: 'Link (optional)' },
+                { name: 'link', type: 'text', label: 'Link (optional)', validate: httpUrl },
               ],
             },
           ],

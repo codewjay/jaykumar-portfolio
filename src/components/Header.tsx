@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Clock } from './Clock'
 
 const nav = [
+  { href: '/', label: 'Home' },
   { href: '/work', label: 'Work' },
   { href: '/expertise', label: 'Expertise' },
   { href: '/achievements', label: 'Achievements' },
@@ -108,8 +109,8 @@ export function Header({ city, available, availabilityText, email }: Props) {
 
       <div id="menu" className="menu blue" data-open={open} inert={!open}>
         <nav aria-label="Menu" className="menu__nav">
-          {[{ href: '/', label: 'Index' }, ...nav].map((n, i) => (
-            <Link key={n.href} href={n.href} className="menu__link" style={{ '--i': i } as React.CSSProperties} aria-current={pathname === n.href ? 'page' : undefined}>
+          {nav.map((n, i) => (
+            <Link key={n.href} href={n.href} className="menu__link" style={{ '--i': i } as React.CSSProperties} aria-current={isActive(n.href) ? 'page' : undefined}>
               <span className="menu__n">{String(i + 1).padStart(2, '0')}</span>
               <span className="menu__label">{n.label}</span>
             </Link>

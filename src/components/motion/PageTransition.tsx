@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
 const NAMES: Record<string, string> = {
-  '/': 'Index',
+  '/': 'Home',
   '/work': 'Work',
   '/expertise': 'Expertise',
   '/achievements': 'Achievements',
@@ -46,7 +46,10 @@ export function PageTransition() {
       if (label.current) label.current.textContent = a.dataset.curtain || NAMES[url.pathname] || 'Case study'
       el.dataset.state = 'cover'
       router.prefetch(href)
-      window.setTimeout(() => router.push(href, { scroll: false }), COVER_MS)
+      window.setTimeout(() => {
+        window.__jkLanding = url.hash
+        router.push(href, { scroll: false })
+      }, COVER_MS)
     }
     window.addEventListener('click', onClick, true)
     return () => window.removeEventListener('click', onClick, true)

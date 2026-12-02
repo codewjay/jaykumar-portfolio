@@ -136,6 +136,8 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Everything on /work and each case study. Save draft to work privately; publish to put it live.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
  */
@@ -147,14 +149,14 @@ export interface Project {
    */
   slug: string;
   /**
-   * What it does and for whom — one line. Shows on the home page.
+   * What it does and for whom — one line. Shown on the project rows, the case study and the CV.
    */
   oneLiner: string;
   status: 'live' | 'beta' | 'wip' | 'archived';
   type: 'personal' | 'client' | 'hackathon' | 'open-source' | 'work';
   year: string;
   /**
-   * Show on the home page (top 4 by order).
+   * Featured projects lead the home page (first 3 by order) and the CV.
    */
   featured?: boolean | null;
   /**
@@ -168,7 +170,7 @@ export interface Project {
   liveUrl?: string | null;
   repoUrl?: string | null;
   /**
-   * Screenshot, ideally 16:10.
+   * Screenshot, 16:9, at least 1600px wide. Used in the row preview, the work grid and the top of the case study. Until you add one, a typographic placeholder is shown.
    */
   cover?: (number | null) | Media;
   role?: string | null;
@@ -209,6 +211,8 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Project covers (16:9, at least 1600px wide), your portrait (4:5) and your résumé PDF.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -287,6 +291,9 @@ export interface Achievement {
    */
   description?: string | null;
   proofUrl?: string | null;
+  /**
+   * Highlighted entries are listed by the terminal on the home page.
+   */
   showOnHome?: boolean | null;
   order?: number | null;
   updatedAt: string;
@@ -356,6 +363,8 @@ export interface Message {
   createdAt: string;
 }
 /**
+ * People who can sign in to this admin panel.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -696,16 +705,22 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Profile {
   id: number;
+  /**
+   * Shown in the hero’s bottom rail, at the top of the CV and by the terminal’s whoami.
+   */
   kicker?: string | null;
   headline?: string | null;
   /**
    * Last word, shown in italic accent colour.
    */
   headlineAccent?: string | null;
+  /**
+   * Two lines under the home headline.
+   */
   intro?: string | null;
   portrait?: (number | null) | Media;
   /**
-   * Shown on the home page.
+   * Two or three lines. The CV summary, and the start of /about if the longer story is empty.
    */
   aboutShort?: string | null;
   /**
@@ -720,7 +735,7 @@ export interface Profile {
       }[]
     | null;
   /**
-   * Real numbers only, each with where it comes from. Shown on the home page and in the moving band.
+   * Real numbers only, each with where it comes from. The first one is the proof line on the home page; all of them are listed on /expertise.
    */
   proof?:
     | {
@@ -766,11 +781,11 @@ export interface SiteSetting {
   email?: string | null;
   city?: string | null;
   /**
-   * Upload your résumé PDF.
+   * Optional PDF. Without one, the site links to the generated /cv page instead.
    */
   resume?: (number | null) | Media;
   /**
-   * Powers the live “latest push” stat.
+   * Shows your latest public push on the home page and a GitHub link in the footer.
    */
   githubUsername?: string | null;
   linkedinUrl?: string | null;

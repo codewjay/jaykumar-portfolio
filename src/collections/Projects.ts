@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { httpUrl } from '../lib/validate'
 import { isAdmin, publishedOrAdmin } from '../lib/access'
 import { revalidateHooks } from '../lib/revalidate'
 
@@ -8,6 +9,10 @@ export const Projects: CollectionConfig = {
     useAsTitle: 'title',
     group: 'Content',
     defaultColumns: ['title', 'status', 'type', 'year', 'featured', '_status'],
+    description: 'Everything on /work and each case study. Save draft to work privately; publish to put it live.',
+    // "Preview" opens the live case study once the project is published.
+    preview: (doc) =>
+      doc?._status === 'published' && typeof doc.slug === 'string' ? `${process.env.NEXT_PUBLIC_SITE_URL || ''}/work/${doc.slug}` : null,
   },
   defaultSort: 'order',
   versions: { drafts: true },
@@ -41,7 +46,7 @@ export const Projects: CollectionConfig = {
       name: 'oneLiner',
       type: 'text',
       required: true,
-      admin: { description: 'What it does and for whom — one line. Shows on the home page.' },
+      admin: { description: 'What it does and for whom — one line. Shown on the project rows, the case study and the CV.' },
     },
     {
       type: 'row',
@@ -83,7 +88,7 @@ export const Projects: CollectionConfig = {
           name: 'featured',
           type: 'checkbox',
           defaultValue: true,
-          admin: { description: 'Show on the home page (top 4 by order).' },
+          admin: { description: 'Featured projects lead the home page (first 3 by order) and the CV.' },
         },
         {
           name: 'order',
@@ -102,11 +107,11 @@ export const Projects: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'liveUrl', type: 'text', label: 'Live URL' },
-        { name: 'repoUrl', type: 'text', label: 'GitHub URL' },
+        { name: 'liveUrl', type: 'text', label: 'Live URL', validate: httpUrl },
+        { name: 'repoUrl', type: 'text', label: 'GitHub URL', validate: httpUrl },
       ],
     },
-    { name: 'cover', type: 'upload', relationTo: 'media', admin: { description: 'Screenshot, ideally 16:10.' } },
+    { name: 'cover', type: 'upload', relationTo: 'media', admin: { description: 'Screenshot, 16:9, at least 1600px wide. Used in the row preview, the work grid and the top of the case study. Until you add one, a typographic placeholder is shown.' } },
     {
       type: 'tabs',
       tabs: [

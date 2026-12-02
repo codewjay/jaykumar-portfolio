@@ -3,7 +3,10 @@ import { isAdmin } from '../lib/access'
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  admin: { group: 'Content' },
+  admin: {
+    group: 'Content',
+    description: 'Project covers (16:9, at least 1600px wide), your portrait (4:5) and your résumé PDF.',
+  },
   access: {
     read: () => true,
     create: isAdmin,
@@ -19,6 +22,8 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    mimeTypes: ['image/*', 'application/pdf'],
+    // Raster images and PDFs only. SVG is excluded on purpose: an uploaded SVG served from this
+    // domain could carry script.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'application/pdf'],
   },
 }

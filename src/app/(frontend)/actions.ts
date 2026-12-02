@@ -6,14 +6,27 @@ import { getPayloadClient } from '@/lib/data'
 /** `values` echoes the brief back on an error so the form can refill itself after React resets it. */
 export type SendState = { ok: boolean; error?: string; values?: Record<string, string> }
 
-// Best-effort rate limit: 5 messages per IP per 10 minutes (per server instance).
+const WINDOW = 10 * 60 * 1000
+
+// Per-IP limit: 5 messages per 10 minutes (per server instance; old entries are pruned).
 const hits = new Map<string, number[]>()
 function limited(ip: string) {
   const now = Date.now()
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 10 * 60 * 1000)
+  if (hits.size > 5000) {
+    for (const [k, v] of hits) if (!v.some((t) => now - t < WINDOW)) hits.delete(k)
+  }
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW)
   recent.push(now)
   hits.set(ip, recent)
   return recent.length > 5
+}
+
+// Site-wide ceiling shared by every server instance: stops a flood from filling the inbox.
+async function inboxFlooded() {
+  const payload = await getPayloadClient()
+  const since = new Date(Date.now() - WINDOW).toISOString()
+  const { totalDocs } = await payload.count({ collection: 'messages', where: { createdAt: { greater_than: since } } })
+  return totalDocs >= 30
 }
 
 type Brief = {
@@ -36,6 +49,7 @@ async function save(data: Brief): Promise<SendState> {
   const h = await headers()
   const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
   if (limited(ip)) return { ok: false, error: 'Too many messages — try again in a few minutes.' }
+  if (await inboxFlooded()) return { ok: false, error: 'The inbox is busy right now — please email me instead.' }
 
   const message = data.message.trim()
   if (message.length < 2) return { ok: false, error: 'Write a line or two about the goal first.' }
