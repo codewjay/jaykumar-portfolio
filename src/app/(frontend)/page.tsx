@@ -11,7 +11,7 @@ import { mediaUrl } from '@/lib/types'
 
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
-/** The trailer: who, the best work, what I build, one proof — every block points to its full page. */
+/** The trailer: who, the best work, what I build — every block points to its full page. */
 export default async function HomePage() {
   const [profile, settings, featured, projects, achievements, counts, services] = await Promise.all([
     getProfile(),
@@ -26,12 +26,9 @@ export default async function HomePage() {
   const resumeUrl = mediaUrl(settings.resume)
   const headline = profile.headline || 'I build the whole thing — database to'
   const accent = profile.headlineAccent || 'pixel.'
-  const proof = profile.proof?.[0]
 
   const facts = [
-    push ? `Last push ${timeAgo(push.at)} to ${push.repo}` : null,
     `${counts.projects} ${counts.projects === 1 ? 'project' : 'projects'} published from the CMS`,
-    counts.achievements ? `${counts.achievements} ${counts.achievements === 1 ? 'achievement' : 'achievements'} on record` : null,
     'Next.js + Payload + Postgres',
     `${settings.city || 'Delhi'}, India · IST`,
     settings.available ? settings.availabilityText || 'Available for work' : null,
@@ -78,12 +75,7 @@ export default async function HomePage() {
               <span className="hero__pulse" aria-hidden="true" />
               Pushed to {push.repo} {timeAgo(push.at)}
             </a>
-          ) : (
-            <span />
-          )}
-          <span className="hero__scroll" aria-hidden="true">
-            Scroll <span className="hero__scrollLine" />
-          </span>
+          ) : null}
         </div>
       </section>
 
@@ -102,7 +94,7 @@ export default async function HomePage() {
       </section>
 
       {services.length ? (
-        <section className="index blue" aria-labelledby="build-title">
+        <section className="index" aria-labelledby="build-title">
           <div className="wrap">
             <h2 id="build-title" className="index__title" data-reveal>
               <SplitWords text="What I build" />
@@ -119,18 +111,6 @@ export default async function HomePage() {
               ))}
             </ol>
           </div>
-        </section>
-      ) : null}
-
-      {proof ? (
-        <section className="pull wrap" aria-label="Proof">
-          <p className="pull__text" data-reveal>
-            <span className="pull__value">{proof.value}</span> {proof.label}
-            {proof.source ? <span className="pull__src"> — {proof.source}</span> : null}
-          </p>
-          <Link href="/expertise#proof" className="link-arrow" data-reveal>
-            More numbers, with sources <Arrow />
-          </Link>
         </section>
       ) : null}
 
