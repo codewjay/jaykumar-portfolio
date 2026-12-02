@@ -53,6 +53,62 @@ export const Profile: GlobalConfig = {
             },
           ],
         },
+        {
+          label: 'Proof & process',
+          fields: [
+            {
+              name: 'proof',
+              type: 'array',
+              labels: { singular: 'Proof point', plural: 'Proof points' },
+              admin: {
+                description: 'Real numbers only, each with where it comes from. Shown on the home page and in the moving band.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'value', type: 'text', required: true, admin: { placeholder: '15+', width: '25%' } },
+                    { name: 'label', type: 'text', required: true, admin: { placeholder: 'internal tools shipped in 8 weeks', width: '75%' } },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'source', type: 'text', admin: { placeholder: 'Where it comes from — e.g. Engineering · Acme' } },
+                    { name: 'sourceUrl', type: 'text', label: 'Source link (optional)' },
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'process',
+              type: 'array',
+              labels: { singular: 'Step', plural: 'How a build runs' },
+              maxRows: 6,
+              admin: { description: 'The steps you follow on a build, in order. Shown on /expertise and /about.' },
+              fields: [
+                { name: 'title', type: 'text', required: true, admin: { placeholder: 'Scope the problem' } },
+                { name: 'text', type: 'textarea', required: true },
+              ],
+            },
+            {
+              name: 'tools',
+              type: 'array',
+              labels: { singular: 'Tool', plural: 'Tools I ship with' },
+              admin: { description: 'Each tool tied to something running. Shown on /about.' },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'name', type: 'text', required: true, admin: { placeholder: 'Postgres' } },
+                    { name: 'usedFor', type: 'text', required: true, admin: { placeholder: 'What it runs, and where' } },
+                  ],
+                },
+                { name: 'link', type: 'text', label: 'Link (optional)' },
+              ],
+            },
+          ],
+        },
       ],
     },
   ],

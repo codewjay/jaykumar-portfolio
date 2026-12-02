@@ -1,54 +1,80 @@
 import type { Metadata } from 'next'
 import { Arrow } from '@/components/Arrow'
+import { Faq } from '@/components/Faq'
 import { SplitWords } from '@/components/motion/SplitWords'
-import { getSettings } from '@/lib/data'
+import { getFaqs, getSettings } from '@/lib/data'
 import { ContactForm } from './ContactForm'
 import { CopyEmail, ReplyNote } from './ReplyNote'
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: 'Get in touch with Jay Kumar about a role, a project or an idea.',
+  description: 'Send Jay Kumar a brief — a role, a freelance build or an idea.',
 }
 
 export default async function ContactPage() {
-  const settings = await getSettings()
+  const [settings, faqs] = await Promise.all([getSettings(), getFaqs()])
   const city = settings.city || 'Delhi'
+  const phone = settings.whatsapp ? `+${settings.whatsapp}` : null
   return (
-    <section className="page wrap contact">
-      <div className="contact__intro">
-        <h1 className="page__title" data-intro>
-          <SplitWords text="Let's build" /> <em className="serif">{<SplitWords text="something." start={2} />}</em>
-        </h1>
-        <p className="page__lede" data-intro>
-          A role on your team, a product to ship, or an idea that needs a first version. Send the rough shape — the problem, who it&apos;s for, the deadline — and you&apos;ll get a straight answer on how I&apos;d build it.
-        </p>
-        <ReplyNote city={city} />
-        <dl className="contact__meta" data-intro>
-          {settings.email ? (
+    <>
+      <section className="page wrap contact">
+        <div className="contact__intro">
+          <h1 className="page__title" data-intro>
+            <SplitWords text="Send a" /> <em className="serif">{<SplitWords text="brief." start={2} />}</em>
+          </h1>
+          <p className="page__lede" data-intro>
+            A role on your team, a product to ship, or an idea that needs a first version. Four lines are enough for me to say yes, no, or ask one good
+            question.
+          </p>
+          <ReplyNote city={city} />
+          <dl className="contact__meta" data-intro>
+            {phone ? (
+              <div>
+                <dt>WhatsApp</dt>
+                <dd>
+                  <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer">
+                    {phone} <Arrow dir="out" />
+                  </a>
+                </dd>
+              </div>
+            ) : null}
+            {settings.email ? (
+              <div>
+                <dt>Email</dt>
+                <dd>
+                  <CopyEmail email={settings.email} />
+                </dd>
+              </div>
+            ) : null}
+            {settings.linkedinUrl ? (
+              <div>
+                <dt>LinkedIn</dt>
+                <dd>
+                  <a href={settings.linkedinUrl} target="_blank" rel="noreferrer">
+                    {settings.linkedinUrl.replace(/^https?:\/\/(www\.)?/, '')} <Arrow dir="out" />
+                  </a>
+                </dd>
+              </div>
+            ) : null}
             <div>
-              <dt>Email</dt>
-              <dd>
-                <CopyEmail email={settings.email} />
-              </dd>
+              <dt>Status</dt>
+              <dd>{settings.available ? settings.availabilityText || 'Available for work' : 'Not taking new work right now'}</dd>
             </div>
-          ) : null}
-          {settings.linkedinUrl ? (
-            <div>
-              <dt>LinkedIn</dt>
-              <dd>
-                <a href={settings.linkedinUrl} target="_blank" rel="noreferrer">
-                  {settings.linkedinUrl.replace(/^https?:\/\/(www\.)?/, '')} <Arrow dir="out" />
-                </a>
-              </dd>
-            </div>
-          ) : null}
-          <div>
-            <dt>Status</dt>
-            <dd>{settings.available ? settings.availabilityText || 'Available for work' : 'Not taking new work right now'}</dd>
+          </dl>
+        </div>
+        <ContactForm whatsapp={settings.whatsapp} />
+      </section>
+
+      {faqs.length ? (
+        <section className="section wrap faq-section" aria-labelledby="faq-title">
+          <div className="section__head" data-reveal>
+            <h2 id="faq-title" className="h2">
+              <SplitWords text="Before you send" />
+            </h2>
           </div>
-        </dl>
-      </div>
-      <ContactForm />
-    </section>
+          <Faq items={faqs} />
+        </section>
+      ) : null}
+    </>
   )
 }

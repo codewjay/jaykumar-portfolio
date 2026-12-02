@@ -1,7 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { cache } from 'react'
-import type { Achievement, ExperienceDoc, ProfileDoc, Project, SiteSettingsDoc } from './types'
+import type { Achievement, ExperienceDoc, FaqDoc, ProfileDoc, Project, ServiceDoc, SiteSettingsDoc } from './types'
 
 export const getPayloadClient = cache(() => getPayload({ config }))
 
@@ -45,6 +45,22 @@ export const getExperience = cache(async () => {
   const payload = await getPayloadClient()
   const res = await payload.find({ collection: 'experience', sort: 'order', limit: 50 })
   return res.docs as unknown as ExperienceDoc[]
+})
+
+export const getServices = cache(async () => {
+  const payload = await getPayloadClient()
+  const res = await payload.find({ collection: 'services', sort: 'order', limit: 20, depth: 1 })
+  // Only published projects may appear on the public site.
+  return (res.docs as unknown as ServiceDoc[]).map((s) => ({
+    ...s,
+    projects: (s.projects ?? []).filter((p): p is Project => typeof p === 'object' && (p as { _status?: string })._status === 'published'),
+  }))
+})
+
+export const getFaqs = cache(async () => {
+  const payload = await getPayloadClient()
+  const res = await payload.find({ collection: 'faqs', sort: 'order', limit: 50 })
+  return res.docs as unknown as FaqDoc[]
 })
 
 export const getSettings = cache(async () => {

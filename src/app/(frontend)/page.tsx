@@ -3,18 +3,24 @@ import { Marquee } from '@/components/Marquee'
 import { Monogram } from '@/components/monogram/Monogram'
 import { SplitWords, wordCount } from '@/components/motion/SplitWords'
 import { ProjectRows } from '@/components/ProjectRows'
-import { getAchievements, getCounts, getLatestPush, getProfile, getProjects, getSettings, timeAgo } from '@/lib/data'
+import { Faq } from '@/components/Faq'
+import { ProofList, ServiceGrid, TenureBars } from '@/components/sections'
+import { getAchievements, getCounts, getExperience, getFaqs, getLatestPush, getProfile, getProjects, getServices, getSettings, timeAgo } from '@/lib/data'
 import { mediaUrl } from '@/lib/types'
 import { Arrow } from '@/components/Arrow'
 
 export default async function HomePage() {
-  const [profile, settings, featured, achievements, counts] = await Promise.all([
+  const [profile, settings, featured, achievements, counts, services, experience, faqs] = await Promise.all([
     getProfile(),
     getSettings(),
     getProjects({ featuredOnly: true }),
     getAchievements({ homeOnly: true }),
     getCounts(),
+    getServices(),
+    getExperience(),
+    getFaqs(),
   ])
+  const now = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' })
   const push = await getLatestPush(settings.githubUsername)
   const resumeUrl = mediaUrl(settings.resume)
   const portrait = mediaUrl(profile.portrait)
@@ -22,6 +28,7 @@ export default async function HomePage() {
   const accent = profile.headlineAccent || 'pixel.'
 
   const facts = [
+    ...(profile.proof ?? []).map((p) => `${p.value} ${p.label}`),
     push ? `Last push ${timeAgo(push.at)} to ${push.repo}` : null,
     `${counts.projects} ${counts.projects === 1 ? 'project' : 'projects'} published from the CMS`,
     counts.achievements ? `${counts.achievements} ${counts.achievements === 1 ? 'achievement' : 'achievements'} on record` : null,
@@ -75,6 +82,20 @@ export default async function HomePage() {
 
       <Marquee items={facts} />
 
+      {services.length ? (
+        <section className="section wrap" aria-labelledby="build-title">
+          <div className="section__head" data-reveal>
+            <h2 id="build-title" className="h2">
+              <SplitWords text="What I build" />
+            </h2>
+            <Link href="/expertise" className="link-arrow">
+              All expertise <Arrow />
+            </Link>
+          </div>
+          <ServiceGrid services={services} />
+        </section>
+      ) : null}
+
       <section className="section wrap" aria-labelledby="work-title">
         <div className="section__head" data-reveal>
           <h2 id="work-title" className="h2">
@@ -86,6 +107,29 @@ export default async function HomePage() {
         </div>
         <ProjectRows projects={featured} />
       </section>
+
+      {profile.proof?.length ? (
+        <section className="section wrap" aria-labelledby="proof-title">
+          <div className="section__head" data-reveal>
+            <h2 id="proof-title" className="h2">
+              <SplitWords text="Numbers with a source" />
+            </h2>
+          </div>
+          <ProofList items={profile.proof} />
+        </section>
+      ) : null}
+
+      {experience.length ? (
+        <section className="section wrap" aria-labelledby="stay-title">
+          <div className="section__head" data-reveal>
+            <h2 id="stay-title" className="h2">
+              <SplitWords text="Who I stay with" />
+            </h2>
+            <p className="section__note">Months on each team, counted to {now}.</p>
+          </div>
+          <TenureBars experience={experience} />
+        </section>
+      ) : null}
 
       {achievements.length ? (
         <section className="section wrap" aria-labelledby="ach-title">
@@ -159,6 +203,17 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
+
+      {faqs.length ? (
+        <section className="section wrap faq-section" aria-labelledby="faq-title">
+          <div className="section__head" data-reveal>
+            <h2 id="faq-title" className="h2">
+              <SplitWords text="Questions, answered" />
+            </h2>
+          </div>
+          <Faq items={faqs} />
+        </section>
+      ) : null}
     </>
   )
 }

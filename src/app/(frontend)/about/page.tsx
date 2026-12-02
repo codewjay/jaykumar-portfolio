@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SplitWords } from '@/components/motion/SplitWords'
 import { getExperience, getProfile, getSettings } from '@/lib/data'
-import { mediaUrl, paragraphs } from '@/lib/types'
+import { mediaUrl, paragraphs, tenure } from '@/lib/types'
+import { ProcessSteps, ToolList } from '@/components/sections'
 import { Arrow } from '@/components/Arrow'
 
 export const metadata: Metadata = {
@@ -98,6 +99,11 @@ export default async function AboutPage() {
                 <span className="xp__when">
                   {e.start} — {e.end || 'Now'}
                   {e.location ? <span className="xp__where">{e.location}</span> : null}
+                  {tenure(e.start, e.end) ? (
+                    <span className="xp__tenure">
+                      {tenure(e.start, e.end)!.label} {tenure(e.start, e.end)!.months === 1 ? 'month' : 'months'}
+                    </span>
+                  ) : null}
                 </span>
                 <div className="xp__main">
                   <h3 className="xp__role">
@@ -114,6 +120,29 @@ export default async function AboutPage() {
               </li>
             ))}
           </ol>
+        </section>
+      ) : null}
+
+      {profile.process?.length ? (
+        <section className="section wrap" aria-labelledby="how-title">
+          <div className="section__head" data-reveal>
+            <h2 id="how-title" className="h2">
+              <SplitWords text="How I work" />
+            </h2>
+          </div>
+          <ProcessSteps steps={profile.process} />
+        </section>
+      ) : null}
+
+      {profile.tools?.length ? (
+        <section className="section wrap" aria-labelledby="tools-title">
+          <div className="section__head" data-reveal>
+            <h2 id="tools-title" className="h2">
+              <SplitWords text="Tools I actually ship with" />
+            </h2>
+            <p className="section__note">Each one tied to something running.</p>
+          </div>
+          <ToolList tools={profile.tools} />
         </section>
       ) : null}
 

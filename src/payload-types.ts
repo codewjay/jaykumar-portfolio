@@ -68,8 +68,10 @@ export interface Config {
   blocks: {};
   collections: {
     projects: Project;
+    services: Service;
     achievements: Achievement;
     experience: Experience;
+    faqs: Faq;
     messages: Message;
     media: Media;
     users: User;
@@ -81,8 +83,10 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
     achievements: AchievementsSelect<false> | AchievementsSelect<true>;
     experience: ExperienceSelect<false> | ExperienceSelect<true>;
+    faqs: FaqsSelect<false> | FaqsSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -227,6 +231,48 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * Shown as "What I build" on the home page and in full on /expertise.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  name: string;
+  /**
+   * Used in links, e.g. /expertise#full-stack-products
+   */
+  slug: string;
+  headline: string;
+  /**
+   * Two or three lines: what you build and the outcome it serves.
+   */
+  summary: string;
+  /**
+   * Concrete things you deliver in this area (shown on /expertise).
+   */
+  points?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Tools you actually use for this.
+   */
+  tools?: string[] | null;
+  /**
+   * Projects that prove this. Only published ones show on the site.
+   */
+  projects?: (number | Project)[] | null;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "achievements".
  */
@@ -273,12 +319,36 @@ export interface Experience {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: number;
+  question: string;
+  /**
+   * Blank lines make new paragraphs.
+   */
+  answer: string;
+  audience?: ('everyone' | 'hiring' | 'clients') | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "messages".
  */
 export interface Message {
   id: number;
   message: string;
+  topic?: ('role' | 'freelance' | 'other') | null;
   name?: string | null;
+  replyTo?: string | null;
+  timeline?: string | null;
+  stack?: string | null;
+  link?: string | null;
+  /**
+   * Filled automatically when the reply address is an email.
+   */
   email?: string | null;
   source?: ('contact' | 'terminal') | null;
   read?: boolean | null;
@@ -340,12 +410,20 @@ export interface PayloadLockedDocument {
         value: number | Project;
       } | null)
     | ({
+        relationTo: 'services';
+        value: number | Service;
+      } | null)
+    | ({
         relationTo: 'achievements';
         value: number | Achievement;
       } | null)
     | ({
         relationTo: 'experience';
         value: number | Experience;
+      } | null)
+    | ({
+        relationTo: 'faqs';
+        value: number | Faq;
       } | null)
     | ({
         relationTo: 'messages';
@@ -445,6 +523,27 @@ export interface ProjectsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  headline?: T;
+  summary?: T;
+  points?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  tools?: T;
+  projects?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "achievements_select".
  */
 export interface AchievementsSelect<T extends boolean = true> {
@@ -482,11 +581,28 @@ export interface ExperienceSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs_select".
+ */
+export interface FaqsSelect<T extends boolean = true> {
+  question?: T;
+  answer?: T;
+  audience?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "messages_select".
  */
 export interface MessagesSelect<T extends boolean = true> {
   message?: T;
+  topic?: T;
   name?: T;
+  replyTo?: T;
+  timeline?: T;
+  stack?: T;
+  link?: T;
   email?: T;
   source?: T;
   read?: T;
@@ -603,6 +719,39 @@ export interface Profile {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Real numbers only, each with where it comes from. Shown on the home page and in the moving band.
+   */
+  proof?:
+    | {
+        value: string;
+        label: string;
+        source?: string | null;
+        sourceUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The steps you follow on a build, in order. Shown on /expertise and /about.
+   */
+  process?:
+    | {
+        title: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Each tool tied to something running. Shown on /about.
+   */
+  tools?:
+    | {
+        name: string;
+        usedFor: string;
+        link?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -626,6 +775,10 @@ export interface SiteSetting {
   githubUsername?: string | null;
   linkedinUrl?: string | null;
   xUrl?: string | null;
+  /**
+   * Optional. International format, digits only (e.g. 919876543210). Adds a "Send on WhatsApp" option to the contact brief.
+   */
+  whatsapp?: string | null;
   seeded?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -649,6 +802,30 @@ export interface ProfileSelect<T extends boolean = true> {
         items?: T;
         id?: T;
       };
+  proof?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        source?: T;
+        sourceUrl?: T;
+        id?: T;
+      };
+  process?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  tools?:
+    | T
+    | {
+        name?: T;
+        usedFor?: T;
+        link?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -666,6 +843,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   githubUsername?: T;
   linkedinUrl?: T;
   xUrl?: T;
+  whatsapp?: T;
   seeded?: T;
   updatedAt?: T;
   createdAt?: T;

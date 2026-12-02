@@ -11,6 +11,8 @@ import { Projects } from './collections/Projects'
 import { Achievements } from './collections/Achievements'
 import { Experience } from './collections/Experience'
 import { Messages } from './collections/Messages'
+import { Services } from './collections/Services'
+import { Faqs } from './collections/Faqs'
 import { SiteSettings } from './globals/SiteSettings'
 import { Profile } from './globals/Profile'
 
@@ -27,7 +29,7 @@ export default buildConfig({
       titleSuffix: ' — JK admin',
     },
   },
-  collections: [Projects, Achievements, Experience, Messages, Media, Users],
+  collections: [Projects, Services, Achievements, Experience, Faqs, Messages, Media, Users],
   globals: [Profile, SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

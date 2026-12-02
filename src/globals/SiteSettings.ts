@@ -32,6 +32,13 @@ export const SiteSettings: GlobalConfig = {
         { name: 'xUrl', type: 'text', label: 'X URL' },
       ],
     },
+    {
+      name: 'whatsapp',
+      type: 'text',
+      label: 'WhatsApp number',
+      admin: { description: 'Optional. International format, digits only (e.g. 919876543210). Adds a "Send on WhatsApp" option to the contact brief.' },
+      validate: (v: unknown) => !v || (typeof v === 'string' && /^\d{8,15}$/.test(v)) || 'Digits only, with country code, no + or spaces.',
+    },
     { name: 'seeded', type: 'checkbox', defaultValue: false, admin: { hidden: true } },
   ],
 }
