@@ -1,4 +1,4 @@
-/** A slow band of live facts. Pauses on hover; static (wrapping) when motion is reduced. */
+/** A slow band of short facts. Pauses on hover; static (wrapping) when motion is reduced. */
 export function Marquee({ items }: { items: string[] }) {
   if (!items.length) return null
   const run = (hidden: boolean) => (
@@ -12,7 +12,7 @@ export function Marquee({ items }: { items: string[] }) {
     </ul>
   )
   return (
-    <div className="marquee" role="region" aria-label="Live facts about this site">
+    <div className="marquee" role="region" aria-label="What I work with">
       <div className="marquee__track">
         {run(false)}
         {run(true)}

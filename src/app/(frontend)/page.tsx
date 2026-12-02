@@ -27,11 +27,11 @@ export default async function HomePage() {
   const headline = profile.headline || 'I build the whole thing — database to'
   const accent = profile.headlineAccent || 'pixel.'
 
+  // the strip: what I work with (the first two of each skill group, in CMS order), where I am, whether I'm free
   const facts = [
-    `${counts.projects} ${counts.projects === 1 ? 'project' : 'projects'} published from the CMS`,
-    'Next.js + Payload + Postgres',
+    ...(profile.skills ?? []).flatMap((s) => (s.items ?? []).slice(0, 2)),
     `${settings.city || 'Delhi'}, India · IST`,
-    settings.available ? settings.availabilityText || 'Available for work' : null,
+    settings.available ? 'Open to work' : null,
   ].filter(Boolean) as string[]
 
   const terminal = {

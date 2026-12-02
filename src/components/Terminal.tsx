@@ -20,7 +20,7 @@ const HELP = 'projects · open <n> · stack · achievements · resume · snake �
 export function Terminal({ data }: { data: TerminalData }) {
   const router = useRouter()
   const [lines, setLines] = useState<Line[]>([
-    { text: 'Connected to the same CMS as this page. Type help for commands.', tone: 'muted' },
+    { text: 'Hi, I’m Jay. Type help to look around.', tone: 'muted' },
   ])
   const [cmd, setCmd] = useState('')
   const [busy, setBusy] = useState(false)

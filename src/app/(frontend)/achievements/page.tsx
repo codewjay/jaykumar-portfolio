@@ -18,23 +18,9 @@ const kindLabel: Record<string, string> = {
   other: 'Other',
 }
 
-const phrase: Record<string, [string, string]> = {
-  hackathon: ['hackathon', 'hackathons'],
-  certification: ['certification', 'certifications'],
-  award: ['award', 'awards'],
-  'open-source': ['open-source milestone', 'open-source milestones'],
-  other: ['other entry', 'other entries'],
-}
-
 export default async function AchievementsPage() {
   const items = await getAchievements()
   const years = Array.from(new Set(items.map((a) => a.year)))
-  const tally = Object.entries(
-    items.reduce<Record<string, number>>((acc, a) => {
-      acc[a.kind] = (acc[a.kind] ?? 0) + 1
-      return acc
-    }, {}),
-  ).sort((a, b) => b[1] - a[1])
 
   return (
     <>
@@ -45,7 +31,7 @@ export default async function AchievementsPage() {
         </h1>
         {items.length ? (
           <p className="page__lede" data-intro>
-            {tally.map(([k, n]) => `${n} ${(phrase[k] ?? phrase.other)[n === 1 ? 0 : 1]}`).join(', ')} — newest first, each with proof where there is some.
+            Wins and certifications, newest first, each with a link to verify it.
           </p>
         ) : null}
         </div>
