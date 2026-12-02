@@ -1874,75 +1874,17 @@ a:focus-visible > .roll::after {
 
 /* ---------- /work ---------- */
 
-.filters {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 18px 32px;
-  padding-bottom: 28px;
-  margin-bottom: 8px;
-}
-.filters__group {
-  display: grid;
-  grid-template-columns: 4.5rem 1fr;
-  align-items: baseline;
-  gap: 16px;
-  grid-column: 1;
-}
-.filters__label {
-  font-family: var(--mono);
-  font-size: var(--step-meta);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.filters__chips {
+.work__bar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  justify-content: flex-end;
+  padding-bottom: 20px;
 }
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  font-size: 0.88rem;
-  color: var(--text-2);
-  transition:
-    background 0.35s var(--ease-out),
-    color 0.35s var(--ease-out),
-    border-color 0.35s var(--ease-out);
-}
-.chip:hover {
-  border-color: var(--text-2);
-  color: var(--text);
-}
-.chip[aria-pressed='true'] {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--ink);
-}
-.chip__n {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  opacity: 0.6;
-}
-.filters__end {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  display: grid;
-  justify-items: end;
-  align-content: space-between;
-  gap: 16px;
-}
-.filters__count {
-  font-family: var(--mono);
-  font-size: var(--step-meta);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+/* the full index shows every project's one-liner, not just on hover */
+.rows--lines .row__line {
+  max-height: none;
+  margin-top: 10px;
+  opacity: 1;
+  transform: none;
 }
 .seg {
   display: inline-flex;
@@ -3798,20 +3740,6 @@ a:focus-visible > .roll::after {
   .cs__label,
   .yr__num {
     position: static;
-  }
-  .filters {
-    grid-template-columns: 1fr;
-  }
-  .filters__group {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  .filters__end {
-    grid-column: 1;
-    grid-row: auto;
-    grid-auto-flow: column;
-    justify-content: space-between;
-    align-items: center;
   }
   .case__intro {
     grid-template-columns: 1fr;

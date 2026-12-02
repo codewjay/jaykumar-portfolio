@@ -11,7 +11,16 @@ import { StatusPill } from './StatusPill'
  * Numbered project rows. On fine pointers the hovered project's cover floats beside the
  * cursor (with a little lag and tilt); on touch each row shows its cover inline.
  */
-export function ProjectRows({ projects, numbered = true }: { projects: Project[]; numbered?: boolean }) {
+export function ProjectRows({
+  projects,
+  numbered = true,
+  showLines = false,
+}: {
+  projects: Project[]
+  numbered?: boolean
+  /** Always show each project's one-liner (the full index); otherwise it opens on hover. */
+  showLines?: boolean
+}) {
   const [hover, setHover] = useState<number | null>(null)
   const list = useRef<HTMLOListElement>(null)
   const preview = useRef<HTMLDivElement>(null)
@@ -66,7 +75,7 @@ export function ProjectRows({ projects, numbered = true }: { projects: Project[]
 
   return (
     <div className="rows-wrap">
-      <ol ref={list} className="rows" onPointerLeave={() => setHover(null)}>
+      <ol ref={list} className={`rows${showLines ? ' rows--lines' : ''}`} onPointerLeave={() => setHover(null)}>
         {projects.map((p, i) => (
           <li key={p.id} className="rows__item" data-reveal style={{ '--d': `${i * 70}ms` } as React.CSSProperties}>
             <Link

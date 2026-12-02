@@ -77,6 +77,43 @@ export function projectSchema(p: Project) {
   }
 }
 
+/** /work: the page, and every case study on it in order. */
+export function workSchema(projects: Project[], description: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Projects and case studies by Jay Kumar',
+    description,
+    url: `${siteUrl}/work`,
+    author: { '@id': personId },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: projects.length,
+      itemListElement: projects.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: `${siteUrl}/work/${p.slug}`,
+        name: p.title,
+        description: p.oneLiner,
+      })),
+    },
+  }
+}
+
+/** Where a page sits: Home › … › this page. */
+export function breadcrumbSchema(trail: { name: string; path: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Home', path: '' }, ...trail].map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.name,
+      item: `${siteUrl}${c.path}`,
+    })),
+  }
+}
+
 export function faqSchema(faqs: FaqDoc[]) {
   return {
     '@context': 'https://schema.org',

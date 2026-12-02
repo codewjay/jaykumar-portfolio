@@ -8,7 +8,7 @@ import { StatusPill } from '@/components/StatusPill'
 import { getProjectBySlug, getProjects } from '@/lib/data'
 import { mediaUrl, paragraphs, typeLabel } from '@/lib/types'
 import { Arrow } from '@/components/Arrow'
-import { jsonLd, projectSchema } from '@/lib/structured'
+import { breadcrumbSchema, jsonLd, projectSchema } from '@/lib/structured'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -18,10 +18,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return { title: 'Project not found' }
   const cover = mediaUrl(p.cover)
   return {
-    title: p.title,
+    title: `${p.title}: case study`,
     description: p.oneLiner,
     alternates: { canonical: `/work/${p.slug}` },
-    openGraph: cover ? { images: [cover] } : undefined,
+    openGraph: {
+      type: 'article',
+      title: `${p.title}: case study — Jay Kumar`,
+      description: p.oneLiner,
+      url: `/work/${p.slug}`,
+      ...(cover ? { images: [cover] } : {}),
+    },
   }
 }
 
@@ -127,6 +133,15 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <article className="case">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(projectSchema(project))} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd(
+          breadcrumbSchema([
+            { name: 'Work', path: '/work' },
+            { name: project.title, path: `/work/${project.slug}` },
+          ]),
+        )}
+      />
       <header className="case__band blue">
         <div className="case__head wrap">
         <Link href="/work" className="back">
