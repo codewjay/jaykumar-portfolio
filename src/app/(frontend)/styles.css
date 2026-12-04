@@ -1571,6 +1571,158 @@ a:focus-visible > .roll::after {
 .foot {
   border-top: 1px solid var(--line);
 }
+.foot__main {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+  gap: clamp(40px, 6vw, 96px);
+  padding-top: clamp(56px, 8vw, 112px);
+}
+.foot__lead {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 20px;
+}
+.foot__kicker {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: var(--step-2);
+  line-height: 1;
+  color: var(--muted);
+}
+/* the email is the way in: big, with an underline that draws in on hover */
+.foot__mail {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  max-width: 100%;
+  font-family: var(--display);
+  font-size: clamp(1.7rem, 0.9rem + 3.4vw, 4rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--text);
+}
+.foot__mailText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 2px;
+  transition:
+    background-size 0.7s var(--ease-out),
+    color 0.4s var(--ease-out);
+}
+.foot__mailArrow {
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  transition: transform 0.6s var(--ease-out);
+}
+.foot__mail:hover,
+.foot__mail:focus-visible {
+  color: var(--accent);
+}
+.foot__mail:hover .foot__mailText,
+.foot__mail:focus-visible .foot__mailText {
+  background-size: 100% 2px;
+}
+.foot__mail:hover .foot__mailArrow {
+  transform: translate(4px, -4px) rotate(-45deg);
+}
+.foot__cta {
+  margin-top: 8px;
+}
+.foot__cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px clamp(20px, 3vw, 40px);
+  align-content: start;
+}
+.foot__col ul {
+  display: grid;
+  gap: 10px;
+}
+.foot__col a {
+  position: relative;
+  color: var(--text-2);
+  transition: color 0.3s var(--ease-out);
+}
+.foot__col a:hover,
+.foot__col a:focus-visible {
+  color: var(--accent);
+}
+.foot__ext {
+  display: inline-block;
+  font-size: 0.8em;
+  color: var(--muted);
+  transition: transform 0.4s var(--ease-out);
+}
+.foot__col a:hover .foot__ext {
+  transform: translate(2px, -2px);
+}
+.foot__h {
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: var(--step-meta);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.foot__now,
+.foot__status {
+  color: var(--text-2);
+}
+.foot__now {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 24px;
+}
+.foot__time {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.foot__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.foot__dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.foot__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--green);
+  animation: footping 2.4s var(--ease-out) infinite;
+}
+.foot__dot.is-off,
+.foot__dot.is-off::after {
+  background: var(--muted);
+  animation: none;
+}
+@keyframes footping {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+.foot__made {
+  color: var(--muted);
+}
 .closing {
   position: relative;
   isolation: isolate;
@@ -1764,12 +1916,6 @@ a:focus-visible > .roll::after {
   outline-offset: 6px;
 }
 
-.contact-cell {
-  padding-top: 16px;
-  padding-bottom: 20px;
-  border-top: 1px solid var(--line);
-}
-.contact-cell dt,
 .about__meta dt,
 .contact__meta dt,
 .facts dt {
@@ -1780,10 +1926,6 @@ a:focus-visible > .roll::after {
   text-transform: uppercase;
   color: var(--muted);
 }
-.contact-cell dd {
-  overflow-wrap: anywhere;
-}
-.contact-cell a:hover,
 .about__meta a:hover,
 .contact__meta a:hover {
   color: var(--accent);
@@ -1809,6 +1951,20 @@ a:focus-visible > .roll::after {
 }
 .js .wordmark:not(.is-in) .wordmark__ch {
   transform: translate3d(0, 100%, 0);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .wordmark {
+    user-select: none;
+  }
+  .wordmark.is-in .wordmark__ch:hover,
+  .wordmark:not([data-reveal]) .wordmark__ch:hover {
+    transform: translate3d(0, -9%, 0);
+    color: var(--text);
+    transition:
+      transform 0.5s var(--ease-out),
+      color 0.3s var(--ease-out);
+    transition-delay: 0s;
+  }
 }
 .js .wordmark[data-reveal]:not(.is-in) {
   opacity: 1;
@@ -3430,20 +3586,6 @@ a:focus-visible > .roll::after {
   color: var(--text-2);
 }
 
-/* slim footer */
-.foot__contact {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 0 clamp(16px, 2vw, 28px);
-  padding-top: clamp(48px, 6vw, 80px);
-}
-.foot__links {
-  display: flex;
-  gap: 24px;
-}
-.foot__links a:hover {
-  color: var(--accent);
-}
 .closing {
   margin-top: clamp(72px, 10vw, 150px);
 }
@@ -3794,7 +3936,22 @@ a:focus-visible > .roll::after {
   }
 }
 
+@media (max-width: 900px) {
+  .foot__main {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 560px) {
+  .foot__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .foot__cols > :last-child {
+    grid-column: 1 / -1;
+  }
+  .foot__made {
+    display: none;
+  }
   .hdr__meta .status {
     padding: 0 10px;
     font-size: 0.62rem;
