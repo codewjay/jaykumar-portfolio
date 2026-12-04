@@ -1,7 +1,7 @@
 'use server'
 
 import { headers } from 'next/headers'
-import { getPayloadClient } from '@/lib/data'
+import { getPayloadClient, getServices } from '@/lib/data'
 
 /** `values` echoes the brief back on an error so the form can refill itself after React resets it. */
 export type SendState = { ok: boolean; error?: string; values?: Record<string, string> }
@@ -37,30 +37,56 @@ type Brief = {
   timeline?: string
   stack?: string
   link?: string
+  /** A service slug, when the brief started from a service page. */
+  service?: string
   source: 'contact' | 'terminal'
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE = /^\+?[\d\s().-]{7,20}$/
+// For the terminal, where the reply address is typed inside the message itself.
+const EMAIL_IN = /[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,}/i
+const PHONE_IN = /\+?\d[\d\s().-]{7,18}\d/
 const TOPICS = ['role', 'freelance', 'other']
 const clip = (v: string | undefined, n: number) => v?.trim().slice(0, n) || undefined
 
 async function save(data: Brief): Promise<SendState> {
-  const h = await headers()
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
-  if (limited(ip)) return { ok: false, error: 'Too many messages — try again in a few minutes.' }
-  if (await inboxFlooded()) return { ok: false, error: 'The inbox is busy right now — please email me instead.' }
-
-  const message = data.message.trim()
-  if (message.length < 2) return { ok: false, error: 'Write a line or two about the goal first.' }
+  // Checks first: a visitor fixing a typo shouldn't use up their sends. Only a brief
+  // that would actually be saved counts towards the limits below.
+  let message = data.message.trim()
+  // A real line or two, not a blank or a stray word.
+  if (message.replace(/\s+/g, '').length < 10) return { ok: false, error: 'Tell me a little more about the goal: a line or two is enough.' }
   if (message.length > 4000) return { ok: false, error: 'That message is too long (4000 characters max).' }
-  const replyTo = data.replyTo?.trim()
-  if (replyTo && !EMAIL.test(replyTo) && !PHONE.test(replyTo)) {
+
+  // Every brief needs a way to reply, or it can't be answered.
+  let replyTo = data.replyTo?.trim()
+  if (data.source === 'terminal' && !replyTo) replyTo = message.match(EMAIL_IN)?.[0] ?? message.match(PHONE_IN)?.[0]?.trim()
+  if (!replyTo) {
+    return {
+      ok: false,
+      error:
+        data.source === 'terminal'
+          ? 'Add your email or phone so I can reply, e.g. contact you@mail.com I need a website.'
+          : 'Add an email or phone number so I can reply.',
+    }
+  }
+  if (!EMAIL.test(replyTo) && !PHONE.test(replyTo)) {
     return { ok: false, error: 'The reply address should be an email or a phone number.' }
+  }
+
+  // Which service it came from, checked against the real list.
+  if (data.service) {
+    const service = (await getServices()).find((s) => s.slug === data.service)
+    if (service) message = `Service: ${service.name}\n\n${message}`
   }
   const link = data.link?.trim()
   if (link && !/^https?:\/\/\S+$/.test(link)) return { ok: false, error: 'The link should start with http:// or https://.' }
   const topic = data.topic && TOPICS.includes(data.topic) ? data.topic : undefined
+
+  const h = await headers()
+  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
+  if (limited(ip)) return { ok: false, error: 'Too many messages — try again in a few minutes.' }
+  if (await inboxFlooded()) return { ok: false, error: 'The inbox is busy right now — please email me instead.' }
 
   try {
     const payload = await getPayloadClient()
@@ -97,6 +123,7 @@ export async function sendContact(_prev: SendState | null, form: FormData): Prom
     timeline: get('timeline'),
     stack: get('stack'),
     link: get('link'),
+    service: get('service'),
   }
   const res = await save({ ...values, source: 'contact' })
   return res.ok ? res : { ...res, values }

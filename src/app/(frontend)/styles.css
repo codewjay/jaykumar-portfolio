@@ -2809,6 +2809,43 @@ a:focus-visible > .roll::after {
 .field textarea::placeholder {
   color: color-mix(in srgb, var(--muted) 75%, transparent);
 }
+/* the service a brief started from, as a removable tag */
+.form__service {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 6px 4px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+}
+.form__serviceLabel {
+  font-family: var(--mono);
+  font-size: var(--step-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.form__serviceName {
+  font-weight: 500;
+  color: var(--text);
+}
+.form__serviceX {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--muted);
+}
+.form__serviceX:hover,
+.form__serviceX:focus-visible {
+  background: var(--surface-3);
+  color: var(--text);
+}
 .form__error {
   padding: 12px 14px;
   border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);

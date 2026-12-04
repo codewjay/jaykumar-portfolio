@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useEffect, useRef } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 import { Arrow } from '@/components/Arrow'
 import { sendContact, type SendState } from '../actions'
 
@@ -22,6 +22,8 @@ export function ContactForm({
   const [state, action, pending] = useActionState<SendState | null, FormData>(sendContact, null)
   const form = useRef<HTMLFormElement>(null)
   const v = (k: string) => state?.values?.[k] ?? ''
+  // The service a visitor came from travels as its own field, shown as a tag; the goal stays theirs to write.
+  const [service, setService] = useState<{ slug: string; name: string } | null>(null)
 
   const prefilled = useRef(false)
   useEffect(() => {
@@ -34,17 +36,17 @@ export function ContactForm({
       const radio = el.querySelector<HTMLInputElement>(`input[name="topic"][value="${topic}"]`)
       if (radio) radio.checked = true
     }
-    const service = services.find((s) => s.slug === q.get('service'))
-    const message = el.querySelector<HTMLTextAreaElement>('textarea[name="message"]')
-    if (service && message && !message.value) message.value = `${service.name}: `
-  }, [services])
+    const from = services.find((s) => s.slug === (state?.values?.service || q.get('service')))
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the URL after mount
+    if (from) setService(from)
+  }, [services, state])
 
   if (state?.ok) {
     return (
       <div className="form form--done light" role="status">
         <span className="form__tick" aria-hidden="true" />
         <p className="form__doneTitle">Brief received.</p>
-        <p className="form__doneText">It&apos;s in my inbox now. If you left a way to reach you, the reply goes there.</p>
+        <p className="form__doneText">It&apos;s in my inbox now. I&apos;ll reply to the email or number you left.</p>
       </div>
     )
   }
@@ -59,7 +61,9 @@ export function ContactForm({
     const text = [
       `Hi Jay${f.get('name') ? `, I'm ${f.get('name')}` : ''}.`,
       line('About', topic ?? null),
+      line('Service', service?.name ?? null),
       line('Goal', f.get('message')),
+      line('Reply to', f.get('replyTo')),
       line('Timeline', f.get('timeline')),
       line('Stack', f.get('stack')),
       line('Link', f.get('link')),
@@ -82,18 +86,36 @@ export function ContactForm({
           ))}
         </div>
       </fieldset>
+      {service ? (
+        <p className="form__service">
+          <input type="hidden" name="service" value={service.slug} />
+          <span className="form__serviceLabel">Service</span>
+          <span className="form__serviceName">{service.name}</span>
+          <button type="button" className="form__serviceX" onClick={() => setService(null)} aria-label={`Remove ${service.name}`}>
+            ×
+          </button>
+        </p>
+      ) : null}
       <label className="field">
         <span className="field__label">The goal, in a line or two</span>
-        <textarea name="message" defaultValue={v('message')} required rows={4} maxLength={4000} placeholder="What you're building, and who it's for" />
+        <textarea
+          name="message"
+          defaultValue={v('message')}
+          required
+          minLength={10}
+          rows={4}
+          maxLength={4000}
+          placeholder={service ? 'What you need built, and who it’s for' : "What you're building, and who it's for"}
+        />
       </label>
       <div className="form__row">
         <label className="field">
-          <span className="field__label">Your name</span>
+          <span className="field__label">Your name (optional)</span>
           <input name="name" defaultValue={v('name')} autoComplete="name" maxLength={120} placeholder="Name" />
         </label>
         <label className="field">
           <span className="field__label">Where should I reply?</span>
-          <input name="replyTo" defaultValue={v('replyTo')} autoComplete="email" maxLength={160} placeholder="Email or phone" />
+          <input name="replyTo" defaultValue={v('replyTo')} required autoComplete="email" maxLength={160} placeholder="Email or phone" />
         </label>
       </div>
       <div className="form__row">

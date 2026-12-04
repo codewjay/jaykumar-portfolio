@@ -121,7 +121,7 @@ export function Terminal({ data }: { data: TerminalData }) {
       case 'contact': {
         if (!arg) {
           return print({
-            text: `Usage: contact <your message>${data.email ? ` — or email ${data.email}` : ''}. Add your email in the message if you want a reply.`,
+            text: `Usage: contact <your email or phone> <your message>${data.email ? ` — or email ${data.email}` : ''}.`,
             tone: 'muted',
           })
         }
