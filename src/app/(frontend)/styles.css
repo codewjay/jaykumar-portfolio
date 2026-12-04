@@ -909,7 +909,7 @@ a:focus-visible > .roll::after {
   border: 1px solid var(--line-2);
   border-radius: 999px;
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-2);
@@ -2015,7 +2015,7 @@ a:focus-visible > .roll::after {
 .page__count {
   margin-left: 0.2em;
   font-family: var(--mono);
-  font-size: 0.2em;
+  font-size: max(0.2em, 11px);
   font-weight: 400;
   letter-spacing: 0;
   vertical-align: super;
@@ -2281,7 +2281,7 @@ a:focus-visible > .roll::after {
 }
 .arch__layer {
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-2);
@@ -2752,7 +2752,7 @@ a:focus-visible > .roll::after {
 }
 .copy__state {
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -3023,9 +3023,6 @@ a:focus-visible > .roll::after {
 
 /* ---------- service page ---------- */
 
-.svcp__head {
-  padding-top: calc(var(--hdr) + clamp(40px, 6vw, 96px));
-}
 .svcp__kicker {
   font-family: var(--mono);
   font-size: var(--step-meta);
@@ -4099,5 +4096,182 @@ a:focus-visible > .roll::after {
   .contact__meta > div {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+}
+
+
+/* ==========================================================================
+   Devices: phones, tablets, foldables and dual screens
+   ========================================================================== */
+
+/* Fingers, not cursors: every link and control gets a hit area of about 44px.
+   Inline links grow their hit area with padding and give the space back with a
+   negative margin, so nothing moves on screen. */
+@media (pointer: coarse) {
+  .hdr__logo {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .hdr__nav a,
+  .link-arrow,
+  .back,
+  .hero__push,
+  .award__proof,
+  .svc__more,
+  .about__meta a,
+  .contact__meta a,
+  .copy,
+  .sheet__contacts a,
+  .tools a,
+  .proof__src a,
+  .foot__mail,
+  .foot__top {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .hdr__nav a {
+    padding-inline: 8px;
+    margin-inline: -8px;
+  }
+  .term__prompt input {
+    min-height: 40px;
+  }
+  .foot__col ul {
+    gap: 0;
+  }
+  .foot__col a {
+    display: inline-block;
+    min-width: 44px;
+    padding-block: 11px;
+  }
+  .seg button {
+    height: 44px;
+    padding: 0 18px;
+  }
+  .field input {
+    min-height: 48px;
+  }
+  .topic__opt span {
+    min-height: 44px;
+  }
+}
+
+/* The narrowest phones (Galaxy Fold folded, older iPhones): titles scale with the
+   screen so long words like AUTOMATION or HERITAGEFLOW still fit. */
+@media (max-width: 340px) {
+  /* logo + menu only; the status is in the menu and the footer */
+  .hdr__meta .status {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .page__title,
+  .hero__title,
+  .case__title {
+    font-size: clamp(1.9rem, 13vw, 2.8rem);
+  }
+  .about__title {
+    font-size: clamp(2.6rem, 17vw, 4rem);
+  }
+  .svcp__promise {
+    font-size: var(--step-2);
+  }
+}
+.page__title,
+.hero__title,
+.case__title,
+.row__title,
+.svc__name,
+.area__name {
+  overflow-wrap: break-word;
+}
+
+/* Tablets in portrait and big phones: the monogram sits above the headline
+   instead of running into it. */
+@media (min-width: 600px) and (max-width: 900px) and (orientation: portrait) {
+  .hero__mono {
+    width: min(64vw, 460px);
+    margin: 8px auto 0;
+  }
+}
+
+/* The About photo frame: a sensible size on phones and tablets, and a short
+   band while there is no photo yet. */
+@media (max-width: 900px) {
+  .about__portrait {
+    width: min(100%, 440px);
+  }
+  .about__portrait:has(.hello__placeholder) {
+    width: 100%;
+    aspect-ratio: 16 / 7;
+  }
+}
+
+/* Phones held sideways and opened foldables: short and wide, so the home hero
+   goes side by side like on a laptop and the headline is on the first screen. */
+@media (max-width: 1100px) and (orientation: landscape) and (max-height: 600px) {
+  .hero {
+    min-height: 100svh;
+    justify-content: flex-end;
+    padding-top: calc(var(--hdr) + 8px);
+  }
+  .hero__mono {
+    position: absolute;
+    right: 0;
+    top: calc(50% + var(--hdr) / 2);
+    width: min(44vw, 78svh);
+    margin: 0;
+    transform: translateY(-50%);
+  }
+  .hero__inner {
+    gap: 18px;
+    padding-bottom: 20px;
+  }
+  .hero__title,
+  .hero__aside {
+    max-width: 56vw;
+  }
+  .hero__title {
+    font-size: clamp(1.9rem, 11svh, 3.4rem);
+  }
+  .hero__intro {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .hero__aside {
+    gap: 16px;
+  }
+  .hero__rail {
+    grid-template-columns: 1fr auto;
+    padding-block: 10px 14px;
+  }
+  .band,
+  .about__hero {
+    padding-top: calc(var(--hdr) + 32px);
+  }
+  .about__portrait {
+    width: min(100%, 360px);
+  }
+}
+
+/* Dual screens spanned side by side (Surface Duo, Galaxy Fold in Chrome/Edge):
+   keep each half of a two-part layout on its own screen, clear of the hinge. */
+@media (horizontal-viewport-segments: 2) {
+  .hero__inner {
+    max-width: calc(env(viewport-segment-right 0 0) - var(--gutter) * 2);
+  }
+  .hero__mono {
+    right: auto;
+    left: env(viewport-segment-left 1 0);
+    width: min(env(viewport-segment-width 1 0), 86svh);
+  }
+  .contact,
+  .about__hero,
+  .foot__main,
+  .area {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0) + var(--gutter) * 2);
   }
 }
