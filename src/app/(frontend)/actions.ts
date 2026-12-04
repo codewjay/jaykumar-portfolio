@@ -1,7 +1,9 @@
 'use server'
 
 import { headers } from 'next/headers'
-import { getPayloadClient, getServices } from '@/lib/data'
+import { after } from 'next/server'
+import { getPayloadClient, getServices, getSettings } from '@/lib/data'
+import { notifyNewBrief } from '@/lib/notify'
 
 /** `values` echoes the brief back on an error so the form can refill itself after React resets it. */
 export type SendState = { ok: boolean; error?: string; values?: Record<string, string> }
@@ -90,21 +92,20 @@ async function save(data: Brief): Promise<SendState> {
 
   try {
     const payload = await getPayloadClient()
-    await payload.create({
-      collection: 'messages',
-      data: {
-        message,
-        topic,
-        name: clip(data.name, 120),
-        replyTo: clip(replyTo, 160),
-        email: replyTo && EMAIL.test(replyTo) ? replyTo : undefined,
-        timeline: clip(data.timeline, 160),
-        stack: clip(data.stack, 160),
-        link: clip(link, 500),
-        source: data.source,
-        read: false,
-      } as never,
-    })
+    const fields = {
+      message,
+      topic,
+      name: clip(data.name, 120),
+      replyTo: clip(replyTo, 160),
+      email: replyTo && EMAIL.test(replyTo) ? replyTo : undefined,
+      timeline: clip(data.timeline, 160),
+      stack: clip(data.stack, 160),
+      link: clip(link, 500),
+      source: data.source,
+    }
+    const doc = await payload.create({ collection: 'messages', data: { ...fields, read: false } as never })
+    // Email Jay once the visitor already has their answer; a slow or failed email never blocks the send.
+    after(async () => notifyNewBrief({ ...fields, id: doc.id }, (await getSettings()).email))
     return { ok: true }
   } catch {
     return { ok: false, error: 'Couldn’t send right now — email me instead.' }
