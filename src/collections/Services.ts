@@ -2,15 +2,16 @@ import type { CollectionConfig } from 'payload'
 import { isAdmin } from '../lib/access'
 import { revalidateHooks } from '../lib/revalidate'
 
-/** "What I build": the kinds of work Jay takes on, each tied to the projects that prove it. */
+/** Services: what Jay builds for clients and teams. Each one has its own page at /services/<slug>. */
 export const Services: CollectionConfig = {
   slug: 'services',
-  labels: { singular: 'Expertise area', plural: 'Expertise' },
+  labels: { singular: 'Service', plural: 'Services' },
   admin: {
     useAsTitle: 'name',
     group: 'Content',
     defaultColumns: ['name', 'headline', 'order'],
-    description: 'Shown as "What I build" on the home page and in full on /expertise.',
+    description: 'Listed on the home page and /services; each one gets its own page at /services/<slug>.',
+    preview: (doc) => (typeof doc?.slug === 'string' ? `${process.env.NEXT_PUBLIC_SITE_URL || ''}/services/${doc.slug}` : null),
   },
   defaultSort: 'order',
   access: { read: () => true, create: isAdmin, update: isAdmin, delete: isAdmin },
@@ -19,28 +20,47 @@ export const Services: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'name', type: 'text', required: true, admin: { placeholder: 'Full-stack products' } },
+        { name: 'name', type: 'text', required: true, admin: { placeholder: 'Full-stack web apps' } },
         {
           name: 'slug',
           type: 'text',
           required: true,
           unique: true,
           index: true,
-          admin: { description: 'Used in links, e.g. /expertise#full-stack-products' },
+          admin: { description: 'The page address: /services/<slug>. Changing it breaks old links.' },
           validate: (v: unknown) => (typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)) || 'Lowercase letters, numbers and dashes only.',
         },
       ],
     },
-    { name: 'headline', type: 'text', required: true, admin: { placeholder: 'From idea to a live URL people use' } },
-    { name: 'summary', type: 'textarea', required: true, admin: { description: 'Two or three lines: what you build and the outcome it serves.' } },
+    {
+      name: 'headline',
+      type: 'text',
+      required: true,
+      admin: { placeholder: 'From idea to a live app people log into', description: 'The promise, in one line. Shown on the cards and at the top of the page.' },
+    },
+    {
+      name: 'summary',
+      type: 'textarea',
+      required: true,
+      admin: { description: 'Two or three lines: what you build and the outcome it serves. Also used as the page’s search description.' },
+    },
     {
       name: 'points',
       type: 'array',
-      labels: { singular: 'What it includes', plural: 'What it includes' },
-      admin: { description: 'Concrete things you deliver in this area (shown on /expertise).' },
+      label: 'What you get',
+      labels: { singular: 'Item', plural: 'What you get' },
+      admin: { description: 'Concrete things a client gets. The first three show on the cards.' },
       fields: [{ name: 'text', type: 'text', required: true }],
     },
-    { name: 'tools', type: 'text', hasMany: true, admin: { description: 'Tools you actually use for this.' } },
+    {
+      name: 'fit',
+      type: 'array',
+      label: 'Good fit if',
+      labels: { singular: 'Reason', plural: 'Good fit if' },
+      admin: { description: 'Who this is for, e.g. "Your team runs on spreadsheets and needs a proper tool".' },
+      fields: [{ name: 'text', type: 'text', required: true }],
+    },
+    { name: 'tools', type: 'text', hasMany: true, label: 'Stack', admin: { description: 'Tools you actually use for this.' } },
     {
       name: 'projects',
       type: 'relationship',

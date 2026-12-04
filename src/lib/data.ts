@@ -57,6 +57,11 @@ export const getServices = cache(async () => {
   }))
 })
 
+export const getServiceBySlug = cache(async (slug: string) => {
+  const services = await getServices()
+  return services.find((s) => s.slug === slug) ?? null
+})
+
 export const getFaqs = cache(async () => {
   const payload = await getPayloadClient()
   const res = await payload.find({ collection: 'faqs', sort: 'order', limit: 50 })

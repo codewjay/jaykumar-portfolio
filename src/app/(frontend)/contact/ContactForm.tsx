@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useRef } from 'react'
+import { useActionState, useEffect, useRef } from 'react'
 import { Arrow } from '@/components/Arrow'
 import { sendContact, type SendState } from '../actions'
 
@@ -11,10 +11,33 @@ const TOPICS = [
 ]
 
 /** The brief: four lines are enough. Saves to the admin inbox, or hands off to WhatsApp. */
-export function ContactForm({ whatsapp }: { whatsapp?: string | null }) {
+export function ContactForm({
+  whatsapp,
+  services = [],
+}: {
+  whatsapp?: string | null
+  /** Lets a link like /contact?topic=freelance&service=<slug> arrive with the brief already started. */
+  services?: { slug: string; name: string }[]
+}) {
   const [state, action, pending] = useActionState<SendState | null, FormData>(sendContact, null)
   const form = useRef<HTMLFormElement>(null)
   const v = (k: string) => state?.values?.[k] ?? ''
+
+  const prefilled = useRef(false)
+  useEffect(() => {
+    const el = form.current
+    if (!el || prefilled.current) return
+    prefilled.current = true
+    const q = new URLSearchParams(window.location.search)
+    const topic = q.get('topic')
+    if (topic && TOPICS.some((t) => t.v === topic)) {
+      const radio = el.querySelector<HTMLInputElement>(`input[name="topic"][value="${topic}"]`)
+      if (radio) radio.checked = true
+    }
+    const service = services.find((s) => s.slug === q.get('service'))
+    const message = el.querySelector<HTMLTextAreaElement>('textarea[name="message"]')
+    if (service && message && !message.value) message.value = `${service.name}: `
+  }, [services])
 
   if (state?.ok) {
     return (

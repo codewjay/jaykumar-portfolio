@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react'
 const NAMES: Record<string, string> = {
   '/': 'Home',
   '/work': 'Work',
-  '/expertise': 'Expertise',
+  '/services': 'Services',
   '/achievements': 'Achievements',
   '/about': 'About',
   '/contact': 'Contact',

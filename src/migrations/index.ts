@@ -8,6 +8,8 @@ import * as migration_20261202_160000_positioning from './20261202_160000_positi
 import * as migration_20261202_163000_paynow_beta from './20261202_163000_paynow_beta';
 import * as migration_20261204_092410_about_facts from './20261204_092410_about_facts';
 import * as migration_20261204_092500_about_facts_seed from './20261204_092500_about_facts_seed';
+import * as migration_20261204_100131_services_fit from './20261204_100131_services_fit';
+import * as migration_20261204_100200_services_v2 from './20261204_100200_services_v2';
 
 export const migrations = [
   {
@@ -59,5 +61,15 @@ export const migrations = [
     up: migration_20261204_092500_about_facts_seed.up,
     down: migration_20261204_092500_about_facts_seed.down,
     name: '20261204_092500_about_facts_seed',
+  },
+  {
+    up: migration_20261204_100131_services_fit.up,
+    down: migration_20261204_100131_services_fit.down,
+    name: '20261204_100131_services_fit',
+  },
+  {
+    up: migration_20261204_100200_services_v2.up,
+    down: migration_20261204_100200_services_v2.down,
+    name: '20261204_100200_services_v2',
   },
 ];

@@ -33,9 +33,9 @@ export async function GET() {
     '',
     ...projects.map((p) => `- [${p.title}](${siteUrl}/work/${p.slug}): ${p.oneLiner}${p.stack?.length ? ` Built with ${p.stack.join(', ')}.` : ''}`),
     '',
-    '## What I build',
+    '## Services',
     '',
-    ...services.map((s) => `- [${s.name}](${siteUrl}/expertise#${s.slug}): ${s.summary}`),
+    ...services.map((s) => `- [${s.name}](${siteUrl}/services/${s.slug}): ${s.summary}`),
     '',
     ...(experience.length
       ? ['## Experience', '', ...experience.map((e) => `- ${e.role}, ${e.company} (${e.start} – ${e.end || 'now'})`), '']

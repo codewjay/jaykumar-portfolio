@@ -6,12 +6,13 @@ import { Monogram } from '@/components/monogram/Monogram'
 import { SplitWords, wordCount } from '@/components/motion/SplitWords'
 import { Playground } from '@/components/Playground'
 import { ProjectRows } from '@/components/ProjectRows'
+import { ServiceCards } from '@/components/sections'
 import { getAchievements, getCounts, getLatestPush, getProfile, getProjects, getServices, getSettings, timeAgo } from '@/lib/data'
 import { mediaUrl } from '@/lib/types'
 
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
-/** The trailer: who, the best work, what I build — every block points to its full page. */
+/** The trailer: who, the best projects, the services — every block points to its full page. */
 export default async function HomePage() {
   const [profile, settings, featured, projects, achievements, counts, services] = await Promise.all([
     getProfile(),
@@ -84,7 +85,7 @@ export default async function HomePage() {
       <section className="section wrap" aria-labelledby="work-title">
         <div className="section__head" data-reveal>
           <h2 id="work-title" className="h2">
-            <SplitWords text="Selected work" />
+            <SplitWords text="Projects" />
           </h2>
           <Link href="/work" className="link-arrow">
             All {counts.projects} projects <Arrow />
@@ -94,23 +95,16 @@ export default async function HomePage() {
       </section>
 
       {services.length ? (
-        <section className="index" aria-labelledby="build-title">
-          <div className="wrap">
-            <h2 id="build-title" className="index__title" data-reveal>
-              <SplitWords text="What I build" />
+        <section className="section wrap" aria-labelledby="services-title">
+          <div className="section__head" data-reveal>
+            <h2 id="services-title" className="h2">
+              <SplitWords text="Services" />
             </h2>
-            <ol className="index__list">
-              {services.map((s, i) => (
-                <li key={s.id} data-reveal style={{ '--d': `${i * 90}ms` } as React.CSSProperties}>
-                  <Link href={`/expertise#${s.slug}`} className="index__link" data-curtain="Expertise">
-                    <span className="index__name">{s.name}</span>
-                    <span className="index__line">{s.headline}</span>
-                    <Arrow className="index__arrow" />
-                  </Link>
-                </li>
-              ))}
-            </ol>
+            <Link href="/services" className="link-arrow">
+              How I work with you <Arrow />
+            </Link>
           </div>
+          <ServiceCards services={services} />
         </section>
       ) : null}
 

@@ -6,7 +6,7 @@ import type { SiteSettingsDoc } from '@/lib/types'
 const pages = [
   { href: '/', label: 'Home' },
   { href: '/work', label: 'Work' },
-  { href: '/expertise', label: 'Expertise' },
+  { href: '/services', label: 'Services' },
   { href: '/achievements', label: 'Achievements' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },

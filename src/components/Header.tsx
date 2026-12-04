@@ -8,7 +8,7 @@ import { Clock } from './Clock'
 const nav = [
   { href: '/', label: 'Home' },
   { href: '/work', label: 'Work' },
-  { href: '/expertise', label: 'Expertise' },
+  { href: '/services', label: 'Services' },
   { href: '/achievements', label: 'Achievements' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },

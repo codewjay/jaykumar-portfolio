@@ -19,6 +19,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   agentRules: false,
   poweredByHeader: false,
+  async redirects() {
+    // Expertise became Services; old links (and their #anchors) keep working.
+    return [{ source: '/expertise', destination: '/services', permanent: true }]
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
   },

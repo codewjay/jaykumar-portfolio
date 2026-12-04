@@ -235,7 +235,7 @@ export interface Media {
   focalY?: number | null;
 }
 /**
- * Shown as "What I build" on the home page and in full on /expertise.
+ * Listed on the home page and /services; each one gets its own page at /services/<slug>.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "services".
@@ -244,18 +244,30 @@ export interface Service {
   id: number;
   name: string;
   /**
-   * Used in links, e.g. /expertise#full-stack-products
+   * The page address: /services/<slug>. Changing it breaks old links.
    */
   slug: string;
+  /**
+   * The promise, in one line. Shown on the cards and at the top of the page.
+   */
   headline: string;
   /**
-   * Two or three lines: what you build and the outcome it serves.
+   * Two or three lines: what you build and the outcome it serves. Also used as the page’s search description.
    */
   summary: string;
   /**
-   * Concrete things you deliver in this area (shown on /expertise).
+   * Concrete things a client gets. The first three show on the cards.
    */
   points?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Who this is for, e.g. "Your team runs on spreadsheets and needs a proper tool".
+   */
+  fit?:
     | {
         text: string;
         id?: string | null;
@@ -545,6 +557,12 @@ export interface ServicesSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  fit?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
   tools?: T;
   projects?: T;
   order?: T;
@@ -758,7 +776,7 @@ export interface Profile {
       }[]
     | null;
   /**
-   * Real numbers only, each with where it comes from. The first one is the proof line on the home page; all of them are listed on /expertise.
+   * Real numbers only, each with where it comes from. The first one is the proof line on the home page; all of them are listed on /services.
    */
   proof?:
     | {
@@ -770,7 +788,7 @@ export interface Profile {
       }[]
     | null;
   /**
-   * The steps you follow on a build, in order. Shown on /expertise and /about.
+   * The steps you follow on a build, in order. Shown on /services, each service page and /about.
    */
   process?:
     | {

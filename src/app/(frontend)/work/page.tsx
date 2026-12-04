@@ -36,7 +36,7 @@ export default async function WorkPage() {
       <section className="wrap band__body" aria-label="Projects">
         <WorkIndex projects={projects} />
       </section>
-      <NextStep href="/expertise" title="What I build" line="The kinds of work behind these projects, and how a build runs." />
+      <NextStep href="/services" title="Services" line="What I can build for you, and how a build runs." />
     </>
   )
 }

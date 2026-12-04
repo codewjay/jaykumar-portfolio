@@ -29,7 +29,7 @@ export async function Welcome({ payload }: { payload: Payload }) {
 
   const todo: { label: string; n: number; href: string }[] = [
     { label: 'Projects', n: projects, href: '/admin/collections/projects' },
-    { label: 'Expertise', n: services, href: '/admin/collections/services' },
+    { label: 'Services', n: services, href: '/admin/collections/services' },
     { label: 'Achievements', n: achievements, href: '/admin/collections/achievements' },
     { label: 'Experience', n: experience, href: '/admin/collections/experience' },
     { label: 'FAQ', n: faqs, href: '/admin/collections/faqs' },

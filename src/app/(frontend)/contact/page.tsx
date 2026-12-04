@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Arrow } from '@/components/Arrow'
 import { Faq } from '@/components/Faq'
 import { SplitWords } from '@/components/motion/SplitWords'
-import { getFaqs, getSettings } from '@/lib/data'
+import { getFaqs, getServices, getSettings } from '@/lib/data'
 import { ContactForm } from './ContactForm'
 import { CopyEmail, ReplyNote } from './ReplyNote'
 import { faqSchema, jsonLd } from '@/lib/structured'
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 }
 
 export default async function ContactPage() {
-  const [settings, faqs] = await Promise.all([getSettings(), getFaqs()])
+  const [settings, faqs, services] = await Promise.all([getSettings(), getFaqs(), getServices()])
   const city = settings.city || 'Delhi'
   const phone = settings.whatsapp ? `+${settings.whatsapp}` : null
   return (
@@ -66,7 +66,7 @@ export default async function ContactPage() {
             </div>
           </dl>
         </div>
-        <ContactForm whatsapp={settings.whatsapp} />
+        <ContactForm whatsapp={settings.whatsapp} services={services.map((x) => ({ slug: x.slug, name: x.name }))} />
         </div>
       </section>
 

@@ -1,4 +1,4 @@
-import type { Achievement, FaqDoc, ProfileDoc, Project, SiteSettingsDoc } from './types'
+import type { Achievement, FaqDoc, ProfileDoc, Project, ServiceDoc, SiteSettingsDoc } from './types'
 import { mediaUrl, paragraphs } from './types'
 
 /**
@@ -95,6 +95,55 @@ export function workSchema(projects: Project[], description: string) {
         url: `${siteUrl}/work/${p.slug}`,
         name: p.title,
         description: p.oneLiner,
+      })),
+    },
+  }
+}
+
+/** One service page: what it is, who offers it, and the projects behind it. */
+export function serviceSchema(s: ServiceDoc) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${siteUrl}/services/${s.slug}#service`,
+    name: s.name,
+    serviceType: s.name,
+    description: s.summary,
+    slogan: s.headline,
+    url: `${siteUrl}/services/${s.slug}`,
+    provider: { '@id': personId },
+    areaServed: 'Worldwide',
+    availableChannel: { '@type': 'ServiceChannel', serviceUrl: `${siteUrl}/contact` },
+    hasOfferCatalog: s.points?.length
+      ? {
+          '@type': 'OfferCatalog',
+          name: `${s.name}: what you get`,
+          itemListElement: s.points.map((p) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: p.text } })),
+        }
+      : undefined,
+    subjectOf: (s.projects ?? [])
+      .filter((p): p is Project => typeof p === 'object')
+      .map((p) => ({ '@type': 'CreativeWork', name: p.title, url: `${siteUrl}/work/${p.slug}` })),
+  }
+}
+
+/** /services: every service in order. */
+export function servicesListSchema(services: ServiceDoc[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Services by Jay Kumar',
+    url: `${siteUrl}/services`,
+    author: { '@id': personId },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: services.length,
+      itemListElement: services.map((s, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: `${siteUrl}/services/${s.slug}`,
+        name: s.name,
+        description: s.headline,
       })),
     },
   }

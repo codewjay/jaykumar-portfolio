@@ -4,27 +4,30 @@ import { tenure, type ExperienceDoc, type ProfileDoc, type ServiceDoc } from '@/
 
 const d = (i: number, step = 80) => ({ '--d': `${i * step}ms` }) as React.CSSProperties
 
-/** "What I build" — expertise areas, each pointing at the projects that prove it. */
-export function ServiceGrid({ services }: { services: ServiceDoc[] }) {
+/** Services as numbered cards: the promise, the first three things you get, and a way into the full page. */
+export function ServiceCards({ services }: { services: ServiceDoc[] }) {
   return (
-    <ul className="svc">
+    <ol className="svc">
       {services.map((s, i) => (
         <li key={s.id} className="svc__item" data-reveal style={d(i, 90)}>
-          <h3 className="svc__name">{s.name}</h3>
-          <p className="svc__summary">{s.summary}</p>
-          {s.tools?.length ? (
-            <ul className="tags" aria-label="Tools">
-              {s.tools.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-          ) : null}
-          <Link href={`/expertise#${s.slug}`} className="link-arrow svc__more">
-            {s.projects?.length ? `${s.projects.length} ${s.projects.length === 1 ? 'project' : 'projects'} as proof` : 'How I approach it'} <Arrow />
+          <Link href={`/services/${s.slug}`} className="svc__link" data-curtain={s.name}>
+            <span className="svc__n">{String(i + 1).padStart(2, '0')}</span>
+            <h3 className="svc__name">{s.name}</h3>
+            <p className="svc__headline">{s.headline}</p>
+            {s.points?.length ? (
+              <ul className="svc__points">
+                {s.points.slice(0, 3).map((p, k) => (
+                  <li key={p.id ?? k}>{p.text}</li>
+                ))}
+              </ul>
+            ) : null}
+            <span className="svc__more">
+              Explore <Arrow />
+            </span>
           </Link>
         </li>
       ))}
-    </ul>
+    </ol>
   )
 }
 

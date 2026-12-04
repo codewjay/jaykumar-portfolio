@@ -113,7 +113,7 @@ export const Profile: GlobalConfig = {
               type: 'array',
               labels: { singular: 'Proof point', plural: 'Proof points' },
               admin: {
-                description: 'Real numbers only, each with where it comes from. The first one is the proof line on the home page; all of them are listed on /expertise.',
+                description: 'Real numbers only, each with where it comes from. The first one is the proof line on the home page; all of them are listed on /services.',
               },
               fields: [
                 {
@@ -137,7 +137,7 @@ export const Profile: GlobalConfig = {
               type: 'array',
               labels: { singular: 'Step', plural: 'How a build runs' },
               maxRows: 6,
-              admin: { description: 'The steps you follow on a build, in order. Shown on /expertise and /about.' },
+              admin: { description: 'The steps you follow on a build, in order. Shown on /services, each service page and /about.' },
               fields: [
                 { name: 'title', type: 'text', required: true, admin: { placeholder: 'Scope the problem' } },
                 { name: 'text', type: 'textarea', required: true },

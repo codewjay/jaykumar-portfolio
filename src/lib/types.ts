@@ -80,6 +80,7 @@ export type ServiceDoc = {
   headline: string
   summary: string
   points?: { text: string; id?: string }[] | null
+  fit?: { text: string; id?: string }[] | null
   tools?: string[] | null
   projects?: (Project | number | string)[] | null
 }
