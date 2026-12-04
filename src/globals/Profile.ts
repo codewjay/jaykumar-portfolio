@@ -36,6 +36,35 @@ export const Profile: GlobalConfig = {
           label: 'About',
           fields: [
             { name: 'portrait', type: 'upload', relationTo: 'media' },
+            {
+              name: 'facts',
+              label: 'Quick facts',
+              type: 'array',
+              labels: { singular: 'Fact', plural: 'Quick facts' },
+              maxRows: 6,
+              admin: {
+                description:
+                  'The short facts beside your name at the top of /about, in this order. Add a link to make one clickable (https://…, mailto: or tel:). Leave the list empty to show the defaults.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'label', type: 'text', required: true, admin: { placeholder: 'Currently at', width: '30%' } },
+                    { name: 'value', type: 'text', required: true, admin: { placeholder: 'Phagwara, India · IST', width: '70%' } },
+                  ],
+                },
+                {
+                  name: 'href',
+                  type: 'text',
+                  label: 'Link (optional)',
+                  validate: (v: unknown) =>
+                    !v ||
+                    (typeof v === 'string' && /^(https?:\/\/|mailto:|tel:)\S+$/i.test(v.trim())) ||
+                    'Use a full link: https://…, mailto:you@example.com or tel:+91…',
+                },
+              ],
+            },
             { name: 'aboutShort', type: 'textarea', admin: { description: 'Two or three lines. The CV summary, and the start of /about if the longer story is empty.' } },
             {
               name: 'aboutLong',

@@ -720,6 +720,17 @@ export interface Profile {
   intro?: string | null;
   portrait?: (number | null) | Media;
   /**
+   * The short facts beside your name at the top of /about, in this order. Add a link to make one clickable (https://…, mailto: or tel:). Leave the list empty to show the defaults.
+   */
+  facts?:
+    | {
+        label: string;
+        value: string;
+        href?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Two or three lines. The CV summary, and the start of /about if the longer story is empty.
    */
   aboutShort?: string | null;
@@ -820,6 +831,14 @@ export interface ProfileSelect<T extends boolean = true> {
   headlineAccent?: T;
   intro?: T;
   portrait?: T;
+  facts?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        href?: T;
+        id?: T;
+      };
   aboutShort?: T;
   aboutLong?: T;
   skills?:

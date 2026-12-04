@@ -34,14 +34,18 @@ export default async function AboutPage() {
   const resumeUrl = mediaUrl(settings.resume)
   const [first, ...rest] = paragraphs(profile.aboutLong || profile.aboutShort)
 
-  const meta = [
-    { k: 'Based in', v: `${settings.city || 'Delhi'}, India · IST` },
+  // The quick facts are edited in Hero & about → About; until there are any, they are worked out from settings.
+  const defaults = [
+    { k: 'Currently at', v: `${settings.city || 'Delhi'}, India · IST` },
     ...(profile.education ?? []).map((ed) => ({
       k: 'Education',
       v: [ed.degree, ed.school, ed.years].filter(Boolean).join(' · '),
     })),
     { k: 'Status', v: settings.available ? settings.availabilityText || 'Available for work' : 'Not taking new work' },
     settings.email ? { k: 'Email', v: settings.email, href: `mailto:${settings.email}` } : null,
+  ]
+  const meta = [
+    ...(profile.facts?.length ? profile.facts.map((f) => ({ k: f.label, v: f.value, href: f.href || undefined })) : defaults),
     resumeUrl ? { k: 'Résumé', v: 'Download PDF', href: resumeUrl } : null,
   ].filter(Boolean) as { k: string; v: string; href?: string }[]
 
@@ -69,7 +73,7 @@ export default async function AboutPage() {
               <dt>{m.k}</dt>
               <dd>
                 {m.href ? (
-                  <a href={m.href} target={m.href.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
+                  <a href={m.href} target={/^https?:/i.test(m.href) ? '_blank' : undefined} rel="noreferrer">
                     {m.v}
                   </a>
                 ) : (
