@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import { SplitWords } from '@/components/motion/SplitWords'
 import { NextStep } from '@/components/NextStep'
-import { ProcessSteps, ProofList, ServiceCards } from '@/components/sections'
+import { ProcessSteps, ServiceCards } from '@/components/sections'
 import { getProfile, getServices } from '@/lib/data'
 import { breadcrumbSchema, jsonLd, servicesListSchema } from '@/lib/structured'
 
 const description =
-  'Services by Jay Kumar, a full-stack developer building AI-powered products: AI agents and automation, full-stack web apps, and websites and landing pages. Each with what you get, who it is for, and the projects behind it.'
+  'Services by Jay Kumar, a full-stack developer building AI-powered products: AI agents and automation, full-stack web apps, websites, APIs and integrations, dashboards, front ends, databases, and maintenance. Each with what you get and who it is for.'
 
 export const metadata: Metadata = {
   title: 'Services',
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default async function ServicesPage() {
   const [services, profile] = await Promise.all([getServices(), getProfile()])
-  const count = ['The', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][services.length] ?? 'The'
+  const count = ['The', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][services.length] ?? 'The'
 
   return (
     <div className="xpt">
@@ -29,7 +29,7 @@ export default async function ServicesPage() {
             <SplitWords text="What I" /> <em className="serif">{<SplitWords text="build for you." start={2} />}</em>
           </h1>
           <p className="page__lede" data-intro>
-            {count} ways I can help a team or a founder. Pick one to see what you get, who it’s for, and the projects behind it.
+            {count} ways I can help a team or a founder. Pick one to see what you get, who it’s for, and the work behind it.
           </p>
         </div>
       </header>
@@ -37,17 +37,6 @@ export default async function ServicesPage() {
       <section className="section wrap" aria-label="Services">
         {services.length ? <ServiceCards services={services} /> : <p className="empty">Nothing here yet. Add your first service in /admin → Services.</p>}
       </section>
-
-      {profile.proof?.length ? (
-        <section id="proof" className="section wrap" aria-labelledby="proof-title">
-          <div className="section__head" data-reveal>
-            <h2 id="proof-title" className="h2">
-              <SplitWords text="Numbers with a source" />
-            </h2>
-          </div>
-          <ProofList items={profile.proof} />
-        </section>
-      ) : null}
 
       {profile.process?.length ? (
         <section id="process" className="section wrap" aria-labelledby="process-title">

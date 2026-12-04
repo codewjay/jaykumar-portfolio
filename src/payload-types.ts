@@ -776,7 +776,7 @@ export interface Profile {
       }[]
     | null;
   /**
-   * Real numbers only, each with where it comes from. The first one is the proof line on the home page; all of them are listed on /services.
+   * Real numbers only, each with where it comes from. Not shown on the site right now; kept here for when you want them back.
    */
   proof?:
     | {

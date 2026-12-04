@@ -10,6 +10,7 @@ import * as migration_20261204_092410_about_facts from './20261204_092410_about_
 import * as migration_20261204_092500_about_facts_seed from './20261204_092500_about_facts_seed';
 import * as migration_20261204_100131_services_fit from './20261204_100131_services_fit';
 import * as migration_20261204_100200_services_v2 from './20261204_100200_services_v2';
+import * as migration_20261204_110000_services_more from './20261204_110000_services_more';
 
 export const migrations = [
   {
@@ -71,5 +72,10 @@ export const migrations = [
     up: migration_20261204_100200_services_v2.up,
     down: migration_20261204_100200_services_v2.down,
     name: '20261204_100200_services_v2',
+  },
+  {
+    up: migration_20261204_110000_services_more.up,
+    down: migration_20261204_110000_services_more.down,
+    name: '20261204_110000_services_more',
   },
 ];

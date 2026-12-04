@@ -113,7 +113,7 @@ export const Profile: GlobalConfig = {
               type: 'array',
               labels: { singular: 'Proof point', plural: 'Proof points' },
               admin: {
-                description: 'Real numbers only, each with where it comes from. The first one is the proof line on the home page; all of them are listed on /services.',
+                description: 'Real numbers only, each with where it comes from. Not shown on the site right now; kept here for when you want them back.',
               },
               fields: [
                 {

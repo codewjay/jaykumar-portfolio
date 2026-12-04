@@ -104,7 +104,7 @@ export default async function HomePage() {
               How I work with you <Arrow />
             </Link>
           </div>
-          <ServiceCards services={services} />
+          <ServiceCards services={services} compact />
         </section>
       ) : null}
 
